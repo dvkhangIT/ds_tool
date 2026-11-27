@@ -1,0 +1,4916 @@
+try {
+  self["workbox:core:7.0.0"] && _();
+} catch {
+}
+const $t = (t, ...e) => {
+  let n = t;
+  return e.length > 0 && (n += ` :: ${JSON.stringify(e)}`), n;
+}, jt = $t;
+class d extends Error {
+  /**
+   *
+   * @param {string} errorCode The error code that
+   * identifies this particular error.
+   * @param {Object=} details Any relevant arguments
+   * that will help developers identify issues should
+   * be added as a key on the context object.
+   */
+  constructor(e, n) {
+    const s = jt(e, n);
+    super(s), this.name = e, this.details = n;
+  }
+}
+const ze = /* @__PURE__ */ new Set();
+function Ht(t) {
+  ze.add(t);
+}
+const m = {
+  googleAnalytics: "googleAnalytics",
+  precache: "precache-v2",
+  prefix: "workbox",
+  runtime: "runtime",
+  suffix: typeof registration < "u" ? registration.scope : ""
+}, Z = (t) => [m.prefix, t, m.suffix].filter((e) => e && e.length > 0).join("-"), Kt = (t) => {
+  for (const e of Object.keys(m))
+    t(e);
+}, F = {
+  updateDetails: (t) => {
+    Kt((e) => {
+      typeof t[e] == "string" && (m[e] = t[e]);
+    });
+  },
+  getGoogleAnalyticsName: (t) => t || Z(m.googleAnalytics),
+  getPrecacheName: (t) => t || Z(m.precache),
+  getPrefix: () => m.prefix,
+  getRuntimeName: (t) => t || Z(m.runtime),
+  getSuffix: () => m.suffix
+};
+function Re(t, e) {
+  const n = new URL(t);
+  for (const s of e)
+    n.searchParams.delete(s);
+  return n.href;
+}
+async function Wt(t, e, n, s) {
+  const r = Re(e.url, n);
+  if (e.url === r)
+    return t.match(e, s);
+  const i = Object.assign(Object.assign({}, s), { ignoreSearch: !0 }), a = await t.keys(e, i);
+  for (const o of a) {
+    const c = Re(o.url, n);
+    if (r === c)
+      return t.match(o, s);
+  }
+}
+let M;
+function Vt() {
+  if (M === void 0) {
+    const t = new Response("");
+    if ("body" in t)
+      try {
+        new Response(t.body), M = !0;
+      } catch {
+        M = !1;
+      }
+    M = !1;
+  }
+  return M;
+}
+function Ge(t) {
+  t.then(() => {
+  });
+}
+let qt = class {
+  /**
+   * Creates a promise and exposes its resolve and reject functions as methods.
+   */
+  constructor() {
+    this.promise = new Promise((e, n) => {
+      this.resolve = e, this.reject = n;
+    });
+  }
+};
+async function zt() {
+  for (const t of ze)
+    await t();
+}
+const Gt = (t) => new URL(String(t), location.href).href.replace(new RegExp(`^${location.origin}`), "");
+function Jt(t) {
+  return new Promise((e) => setTimeout(e, t));
+}
+function Ne(t, e) {
+  const n = e();
+  return t.waitUntil(n), n;
+}
+async function Yt(t, e) {
+  let n = null;
+  if (t.url && (n = new URL(t.url).origin), n !== self.location.origin)
+    throw new d("cross-origin-copy-response", { origin: n });
+  const s = t.clone(), r = {
+    headers: new Headers(s.headers),
+    status: s.status,
+    statusText: s.statusText
+  }, i = e ? e(r) : r, a = Vt() ? s.body : await s.blob();
+  return new Response(a, i);
+}
+function Qt() {
+  self.addEventListener("activate", () => self.clients.claim());
+}
+function Xt(t) {
+  F.updateDetails(t);
+}
+try {
+  self["workbox:precaching:7.0.0"] && _();
+} catch {
+}
+const Zt = "__WB_REVISION__";
+function en(t) {
+  if (!t)
+    throw new d("add-to-cache-list-unexpected-type", { entry: t });
+  if (typeof t == "string") {
+    const i = new URL(t, location.href);
+    return {
+      cacheKey: i.href,
+      url: i.href
+    };
+  }
+  const { revision: e, url: n } = t;
+  if (!n)
+    throw new d("add-to-cache-list-unexpected-type", { entry: t });
+  if (!e) {
+    const i = new URL(n, location.href);
+    return {
+      cacheKey: i.href,
+      url: i.href
+    };
+  }
+  const s = new URL(n, location.href), r = new URL(n, location.href);
+  return s.searchParams.set(Zt, e), {
+    cacheKey: s.href,
+    url: r.href
+  };
+}
+class tn {
+  constructor() {
+    this.updatedURLs = [], this.notUpdatedURLs = [], this.handlerWillStart = async ({ request: e, state: n }) => {
+      n && (n.originalRequest = e);
+    }, this.cachedResponseWillBeUsed = async ({ event: e, state: n, cachedResponse: s }) => {
+      if (e.type === "install" && n && n.originalRequest && n.originalRequest instanceof Request) {
+        const r = n.originalRequest.url;
+        s ? this.notUpdatedURLs.push(r) : this.updatedURLs.push(r);
+      }
+      return s;
+    };
+  }
+}
+class nn {
+  constructor({ precacheController: e }) {
+    this.cacheKeyWillBeUsed = async ({ request: n, params: s }) => {
+      const r = (s == null ? void 0 : s.cacheKey) || this._precacheController.getCacheKeyForURL(n.url);
+      return r ? new Request(r, { headers: n.headers }) : n;
+    }, this._precacheController = e;
+  }
+}
+try {
+  self["workbox:strategies:7.0.0"] && _();
+} catch {
+}
+function H(t) {
+  return typeof t == "string" ? new Request(t) : t;
+}
+class sn {
+  /**
+   * Creates a new instance associated with the passed strategy and event
+   * that's handling the request.
+   *
+   * The constructor also initializes the state that will be passed to each of
+   * the plugins handling this request.
+   *
+   * @param {workbox-strategies.Strategy} strategy
+   * @param {Object} options
+   * @param {Request|string} options.request A request to run this strategy for.
+   * @param {ExtendableEvent} options.event The event associated with the
+   *     request.
+   * @param {URL} [options.url]
+   * @param {*} [options.params] The return value from the
+   *     {@link workbox-routing~matchCallback} (if applicable).
+   */
+  constructor(e, n) {
+    this._cacheKeys = {}, Object.assign(this, n), this.event = n.event, this._strategy = e, this._handlerDeferred = new qt(), this._extendLifetimePromises = [], this._plugins = [...e.plugins], this._pluginStateMap = /* @__PURE__ */ new Map();
+    for (const s of this._plugins)
+      this._pluginStateMap.set(s, {});
+    this.event.waitUntil(this._handlerDeferred.promise);
+  }
+  /**
+   * Fetches a given request (and invokes any applicable plugin callback
+   * methods) using the `fetchOptions` (for non-navigation requests) and
+   * `plugins` defined on the `Strategy` object.
+   *
+   * The following plugin lifecycle methods are invoked when using this method:
+   * - `requestWillFetch()`
+   * - `fetchDidSucceed()`
+   * - `fetchDidFail()`
+   *
+   * @param {Request|string} input The URL or request to fetch.
+   * @return {Promise<Response>}
+   */
+  async fetch(e) {
+    const { event: n } = this;
+    let s = H(e);
+    if (s.mode === "navigate" && n instanceof FetchEvent && n.preloadResponse) {
+      const a = await n.preloadResponse;
+      if (a)
+        return a;
+    }
+    const r = this.hasCallback("fetchDidFail") ? s.clone() : null;
+    try {
+      for (const a of this.iterateCallbacks("requestWillFetch"))
+        s = await a({ request: s.clone(), event: n });
+    } catch (a) {
+      if (a instanceof Error)
+        throw new d("plugin-error-request-will-fetch", {
+          thrownErrorMessage: a.message
+        });
+    }
+    const i = s.clone();
+    try {
+      let a;
+      a = await fetch(s, s.mode === "navigate" ? void 0 : this._strategy.fetchOptions);
+      for (const o of this.iterateCallbacks("fetchDidSucceed"))
+        a = await o({
+          event: n,
+          request: i,
+          response: a
+        });
+      return a;
+    } catch (a) {
+      throw r && await this.runCallbacks("fetchDidFail", {
+        error: a,
+        event: n,
+        originalRequest: r.clone(),
+        request: i.clone()
+      }), a;
+    }
+  }
+  /**
+   * Calls `this.fetch()` and (in the background) runs `this.cachePut()` on
+   * the response generated by `this.fetch()`.
+   *
+   * The call to `this.cachePut()` automatically invokes `this.waitUntil()`,
+   * so you do not have to manually call `waitUntil()` on the event.
+   *
+   * @param {Request|string} input The request or URL to fetch and cache.
+   * @return {Promise<Response>}
+   */
+  async fetchAndCachePut(e) {
+    const n = await this.fetch(e), s = n.clone();
+    return this.waitUntil(this.cachePut(e, s)), n;
+  }
+  /**
+   * Matches a request from the cache (and invokes any applicable plugin
+   * callback methods) using the `cacheName`, `matchOptions`, and `plugins`
+   * defined on the strategy object.
+   *
+   * The following plugin lifecycle methods are invoked when using this method:
+   * - cacheKeyWillByUsed()
+   * - cachedResponseWillByUsed()
+   *
+   * @param {Request|string} key The Request or URL to use as the cache key.
+   * @return {Promise<Response|undefined>} A matching response, if found.
+   */
+  async cacheMatch(e) {
+    const n = H(e);
+    let s;
+    const { cacheName: r, matchOptions: i } = this._strategy, a = await this.getCacheKey(n, "read"), o = Object.assign(Object.assign({}, i), { cacheName: r });
+    s = await caches.match(a, o);
+    for (const c of this.iterateCallbacks("cachedResponseWillBeUsed"))
+      s = await c({
+        cacheName: r,
+        matchOptions: i,
+        cachedResponse: s,
+        request: a,
+        event: this.event
+      }) || void 0;
+    return s;
+  }
+  /**
+   * Puts a request/response pair in the cache (and invokes any applicable
+   * plugin callback methods) using the `cacheName` and `plugins` defined on
+   * the strategy object.
+   *
+   * The following plugin lifecycle methods are invoked when using this method:
+   * - cacheKeyWillByUsed()
+   * - cacheWillUpdate()
+   * - cacheDidUpdate()
+   *
+   * @param {Request|string} key The request or URL to use as the cache key.
+   * @param {Response} response The response to cache.
+   * @return {Promise<boolean>} `false` if a cacheWillUpdate caused the response
+   * not be cached, and `true` otherwise.
+   */
+  async cachePut(e, n) {
+    const s = H(e);
+    await Jt(0);
+    const r = await this.getCacheKey(s, "write");
+    if (!n)
+      throw new d("cache-put-with-no-response", {
+        url: Gt(r.url)
+      });
+    const i = await this._ensureResponseSafeToCache(n);
+    if (!i)
+      return !1;
+    const { cacheName: a, matchOptions: o } = this._strategy, c = await self.caches.open(a), l = this.hasCallback("cacheDidUpdate"), u = l ? await Wt(
+      // TODO(philipwalton): the `__WB_REVISION__` param is a precaching
+      // feature. Consider into ways to only add this behavior if using
+      // precaching.
+      c,
+      r.clone(),
+      ["__WB_REVISION__"],
+      o
+    ) : null;
+    try {
+      await c.put(r, l ? i.clone() : i);
+    } catch (f) {
+      if (f instanceof Error)
+        throw f.name === "QuotaExceededError" && await zt(), f;
+    }
+    for (const f of this.iterateCallbacks("cacheDidUpdate"))
+      await f({
+        cacheName: a,
+        oldResponse: u,
+        newResponse: i.clone(),
+        request: r,
+        event: this.event
+      });
+    return !0;
+  }
+  /**
+   * Checks the list of plugins for the `cacheKeyWillBeUsed` callback, and
+   * executes any of those callbacks found in sequence. The final `Request`
+   * object returned by the last plugin is treated as the cache key for cache
+   * reads and/or writes. If no `cacheKeyWillBeUsed` plugin callbacks have
+   * been registered, the passed request is returned unmodified
+   *
+   * @param {Request} request
+   * @param {string} mode
+   * @return {Promise<Request>}
+   */
+  async getCacheKey(e, n) {
+    const s = `${e.url} | ${n}`;
+    if (!this._cacheKeys[s]) {
+      let r = e;
+      for (const i of this.iterateCallbacks("cacheKeyWillBeUsed"))
+        r = H(await i({
+          mode: n,
+          request: r,
+          event: this.event,
+          // params has a type any can't change right now.
+          params: this.params
+          // eslint-disable-line
+        }));
+      this._cacheKeys[s] = r;
+    }
+    return this._cacheKeys[s];
+  }
+  /**
+   * Returns true if the strategy has at least one plugin with the given
+   * callback.
+   *
+   * @param {string} name The name of the callback to check for.
+   * @return {boolean}
+   */
+  hasCallback(e) {
+    for (const n of this._strategy.plugins)
+      if (e in n)
+        return !0;
+    return !1;
+  }
+  /**
+   * Runs all plugin callbacks matching the given name, in order, passing the
+   * given param object (merged ith the current plugin state) as the only
+   * argument.
+   *
+   * Note: since this method runs all plugins, it's not suitable for cases
+   * where the return value of a callback needs to be applied prior to calling
+   * the next callback. See
+   * {@link workbox-strategies.StrategyHandler#iterateCallbacks}
+   * below for how to handle that case.
+   *
+   * @param {string} name The name of the callback to run within each plugin.
+   * @param {Object} param The object to pass as the first (and only) param
+   *     when executing each callback. This object will be merged with the
+   *     current plugin state prior to callback execution.
+   */
+  async runCallbacks(e, n) {
+    for (const s of this.iterateCallbacks(e))
+      await s(n);
+  }
+  /**
+   * Accepts a callback and returns an iterable of matching plugin callbacks,
+   * where each callback is wrapped with the current handler state (i.e. when
+   * you call each callback, whatever object parameter you pass it will
+   * be merged with the plugin's current state).
+   *
+   * @param {string} name The name fo the callback to run
+   * @return {Array<Function>}
+   */
+  *iterateCallbacks(e) {
+    for (const n of this._strategy.plugins)
+      if (typeof n[e] == "function") {
+        const s = this._pluginStateMap.get(n);
+        yield (i) => {
+          const a = Object.assign(Object.assign({}, i), { state: s });
+          return n[e](a);
+        };
+      }
+  }
+  /**
+   * Adds a promise to the
+   * [extend lifetime promises]{@link https://w3c.github.io/ServiceWorker/#extendableevent-extend-lifetime-promises}
+   * of the event event associated with the request being handled (usually a
+   * `FetchEvent`).
+   *
+   * Note: you can await
+   * {@link workbox-strategies.StrategyHandler~doneWaiting}
+   * to know when all added promises have settled.
+   *
+   * @param {Promise} promise A promise to add to the extend lifetime promises
+   *     of the event that triggered the request.
+   */
+  waitUntil(e) {
+    return this._extendLifetimePromises.push(e), e;
+  }
+  /**
+   * Returns a promise that resolves once all promises passed to
+   * {@link workbox-strategies.StrategyHandler~waitUntil}
+   * have settled.
+   *
+   * Note: any work done after `doneWaiting()` settles should be manually
+   * passed to an event's `waitUntil()` method (not this handler's
+   * `waitUntil()` method), otherwise the service worker thread my be killed
+   * prior to your work completing.
+   */
+  async doneWaiting() {
+    let e;
+    for (; e = this._extendLifetimePromises.shift(); )
+      await e;
+  }
+  /**
+   * Stops running the strategy and immediately resolves any pending
+   * `waitUntil()` promises.
+   */
+  destroy() {
+    this._handlerDeferred.resolve(null);
+  }
+  /**
+   * This method will call cacheWillUpdate on the available plugins (or use
+   * status === 200) to determine if the Response is safe and valid to cache.
+   *
+   * @param {Request} options.request
+   * @param {Response} options.response
+   * @return {Promise<Response|undefined>}
+   *
+   * @private
+   */
+  async _ensureResponseSafeToCache(e) {
+    let n = e, s = !1;
+    for (const r of this.iterateCallbacks("cacheWillUpdate"))
+      if (n = await r({
+        request: this.request,
+        response: n,
+        event: this.event
+      }) || void 0, s = !0, !n)
+        break;
+    return s || n && n.status !== 200 && (n = void 0), n;
+  }
+}
+class J {
+  /**
+   * Creates a new instance of the strategy and sets all documented option
+   * properties as public instance properties.
+   *
+   * Note: if a custom strategy class extends the base Strategy class and does
+   * not need more than these properties, it does not need to define its own
+   * constructor.
+   *
+   * @param {Object} [options]
+   * @param {string} [options.cacheName] Cache name to store and retrieve
+   * requests. Defaults to the cache names provided by
+   * {@link workbox-core.cacheNames}.
+   * @param {Array<Object>} [options.plugins] [Plugins]{@link https://developers.google.com/web/tools/workbox/guides/using-plugins}
+   * to use in conjunction with this caching strategy.
+   * @param {Object} [options.fetchOptions] Values passed along to the
+   * [`init`](https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/fetch#Parameters)
+   * of [non-navigation](https://github.com/GoogleChrome/workbox/issues/1796)
+   * `fetch()` requests made by this strategy.
+   * @param {Object} [options.matchOptions] The
+   * [`CacheQueryOptions`]{@link https://w3c.github.io/ServiceWorker/#dictdef-cachequeryoptions}
+   * for any `cache.match()` or `cache.put()` calls made by this strategy.
+   */
+  constructor(e = {}) {
+    this.cacheName = F.getRuntimeName(e.cacheName), this.plugins = e.plugins || [], this.fetchOptions = e.fetchOptions, this.matchOptions = e.matchOptions;
+  }
+  /**
+   * Perform a request strategy and returns a `Promise` that will resolve with
+   * a `Response`, invoking all relevant plugin callbacks.
+   *
+   * When a strategy instance is registered with a Workbox
+   * {@link workbox-routing.Route}, this method is automatically
+   * called when the route matches.
+   *
+   * Alternatively, this method can be used in a standalone `FetchEvent`
+   * listener by passing it to `event.respondWith()`.
+   *
+   * @param {FetchEvent|Object} options A `FetchEvent` or an object with the
+   *     properties listed below.
+   * @param {Request|string} options.request A request to run this strategy for.
+   * @param {ExtendableEvent} options.event The event associated with the
+   *     request.
+   * @param {URL} [options.url]
+   * @param {*} [options.params]
+   */
+  handle(e) {
+    const [n] = this.handleAll(e);
+    return n;
+  }
+  /**
+   * Similar to {@link workbox-strategies.Strategy~handle}, but
+   * instead of just returning a `Promise` that resolves to a `Response` it
+   * it will return an tuple of `[response, done]` promises, where the former
+   * (`response`) is equivalent to what `handle()` returns, and the latter is a
+   * Promise that will resolve once any promises that were added to
+   * `event.waitUntil()` as part of performing the strategy have completed.
+   *
+   * You can await the `done` promise to ensure any extra work performed by
+   * the strategy (usually caching responses) completes successfully.
+   *
+   * @param {FetchEvent|Object} options A `FetchEvent` or an object with the
+   *     properties listed below.
+   * @param {Request|string} options.request A request to run this strategy for.
+   * @param {ExtendableEvent} options.event The event associated with the
+   *     request.
+   * @param {URL} [options.url]
+   * @param {*} [options.params]
+   * @return {Array<Promise>} A tuple of [response, done]
+   *     promises that can be used to determine when the response resolves as
+   *     well as when the handler has completed all its work.
+   */
+  handleAll(e) {
+    e instanceof FetchEvent && (e = {
+      event: e,
+      request: e.request
+    });
+    const n = e.event, s = typeof e.request == "string" ? new Request(e.request) : e.request, r = "params" in e ? e.params : void 0, i = new sn(this, { event: n, request: s, params: r }), a = this._getResponse(i, s, n), o = this._awaitComplete(a, i, s, n);
+    return [a, o];
+  }
+  async _getResponse(e, n, s) {
+    await e.runCallbacks("handlerWillStart", { event: s, request: n });
+    let r;
+    try {
+      if (r = await this._handle(n, e), !r || r.type === "error")
+        throw new d("no-response", { url: n.url });
+    } catch (i) {
+      if (i instanceof Error) {
+        for (const a of e.iterateCallbacks("handlerDidError"))
+          if (r = await a({ error: i, event: s, request: n }), r)
+            break;
+      }
+      if (!r)
+        throw i;
+    }
+    for (const i of e.iterateCallbacks("handlerWillRespond"))
+      r = await i({ event: s, request: n, response: r });
+    return r;
+  }
+  async _awaitComplete(e, n, s, r) {
+    let i, a;
+    try {
+      i = await e;
+    } catch {
+    }
+    try {
+      await n.runCallbacks("handlerDidRespond", {
+        event: r,
+        request: s,
+        response: i
+      }), await n.doneWaiting();
+    } catch (o) {
+      o instanceof Error && (a = o);
+    }
+    if (await n.runCallbacks("handlerDidComplete", {
+      event: r,
+      request: s,
+      response: i,
+      error: a
+    }), n.destroy(), a)
+      throw a;
+  }
+}
+class y extends J {
+  /**
+   *
+   * @param {Object} [options]
+   * @param {string} [options.cacheName] Cache name to store and retrieve
+   * requests. Defaults to the cache names provided by
+   * {@link workbox-core.cacheNames}.
+   * @param {Array<Object>} [options.plugins] {@link https://developers.google.com/web/tools/workbox/guides/using-plugins|Plugins}
+   * to use in conjunction with this caching strategy.
+   * @param {Object} [options.fetchOptions] Values passed along to the
+   * {@link https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/fetch#Parameters|init}
+   * of all fetch() requests made by this strategy.
+   * @param {Object} [options.matchOptions] The
+   * {@link https://w3c.github.io/ServiceWorker/#dictdef-cachequeryoptions|CacheQueryOptions}
+   * for any `cache.match()` or `cache.put()` calls made by this strategy.
+   * @param {boolean} [options.fallbackToNetwork=true] Whether to attempt to
+   * get the response from the network if there's a precache miss.
+   */
+  constructor(e = {}) {
+    e.cacheName = F.getPrecacheName(e.cacheName), super(e), this._fallbackToNetwork = e.fallbackToNetwork !== !1, this.plugins.push(y.copyRedirectedCacheableResponsesPlugin);
+  }
+  /**
+   * @private
+   * @param {Request|string} request A request to run this strategy for.
+   * @param {workbox-strategies.StrategyHandler} handler The event that
+   *     triggered the request.
+   * @return {Promise<Response>}
+   */
+  async _handle(e, n) {
+    const s = await n.cacheMatch(e);
+    return s || (n.event && n.event.type === "install" ? await this._handleInstall(e, n) : await this._handleFetch(e, n));
+  }
+  async _handleFetch(e, n) {
+    let s;
+    const r = n.params || {};
+    if (this._fallbackToNetwork) {
+      const i = r.integrity, a = e.integrity, o = !a || a === i;
+      s = await n.fetch(new Request(e, {
+        integrity: e.mode !== "no-cors" ? a || i : void 0
+      })), i && o && e.mode !== "no-cors" && (this._useDefaultCacheabilityPluginIfNeeded(), await n.cachePut(e, s.clone()));
+    } else
+      throw new d("missing-precache-entry", {
+        cacheName: this.cacheName,
+        url: e.url
+      });
+    return s;
+  }
+  async _handleInstall(e, n) {
+    this._useDefaultCacheabilityPluginIfNeeded();
+    const s = await n.fetch(e);
+    if (!await n.cachePut(e, s.clone()))
+      throw new d("bad-precaching-response", {
+        url: e.url,
+        status: s.status
+      });
+    return s;
+  }
+  /**
+   * This method is complex, as there a number of things to account for:
+   *
+   * The `plugins` array can be set at construction, and/or it might be added to
+   * to at any time before the strategy is used.
+   *
+   * At the time the strategy is used (i.e. during an `install` event), there
+   * needs to be at least one plugin that implements `cacheWillUpdate` in the
+   * array, other than `copyRedirectedCacheableResponsesPlugin`.
+   *
+   * - If this method is called and there are no suitable `cacheWillUpdate`
+   * plugins, we need to add `defaultPrecacheCacheabilityPlugin`.
+   *
+   * - If this method is called and there is exactly one `cacheWillUpdate`, then
+   * we don't have to do anything (this might be a previously added
+   * `defaultPrecacheCacheabilityPlugin`, or it might be a custom plugin).
+   *
+   * - If this method is called and there is more than one `cacheWillUpdate`,
+   * then we need to check if one is `defaultPrecacheCacheabilityPlugin`. If so,
+   * we need to remove it. (This situation is unlikely, but it could happen if
+   * the strategy is used multiple times, the first without a `cacheWillUpdate`,
+   * and then later on after manually adding a custom `cacheWillUpdate`.)
+   *
+   * See https://github.com/GoogleChrome/workbox/issues/2737 for more context.
+   *
+   * @private
+   */
+  _useDefaultCacheabilityPluginIfNeeded() {
+    let e = null, n = 0;
+    for (const [s, r] of this.plugins.entries())
+      r !== y.copyRedirectedCacheableResponsesPlugin && (r === y.defaultPrecacheCacheabilityPlugin && (e = s), r.cacheWillUpdate && n++);
+    n === 0 ? this.plugins.push(y.defaultPrecacheCacheabilityPlugin) : n > 1 && e !== null && this.plugins.splice(e, 1);
+  }
+}
+y.defaultPrecacheCacheabilityPlugin = {
+  async cacheWillUpdate({ response: t }) {
+    return !t || t.status >= 400 ? null : t;
+  }
+};
+y.copyRedirectedCacheableResponsesPlugin = {
+  async cacheWillUpdate({ response: t }) {
+    return t.redirected ? await Yt(t) : t;
+  }
+};
+class rn {
+  /**
+   * Create a new PrecacheController.
+   *
+   * @param {Object} [options]
+   * @param {string} [options.cacheName] The cache to use for precaching.
+   * @param {string} [options.plugins] Plugins to use when precaching as well
+   * as responding to fetch events for precached assets.
+   * @param {boolean} [options.fallbackToNetwork=true] Whether to attempt to
+   * get the response from the network if there's a precache miss.
+   */
+  constructor({ cacheName: e, plugins: n = [], fallbackToNetwork: s = !0 } = {}) {
+    this._urlsToCacheKeys = /* @__PURE__ */ new Map(), this._urlsToCacheModes = /* @__PURE__ */ new Map(), this._cacheKeysToIntegrities = /* @__PURE__ */ new Map(), this._strategy = new y({
+      cacheName: F.getPrecacheName(e),
+      plugins: [
+        ...n,
+        new nn({ precacheController: this })
+      ],
+      fallbackToNetwork: s
+    }), this.install = this.install.bind(this), this.activate = this.activate.bind(this);
+  }
+  /**
+   * @type {workbox-precaching.PrecacheStrategy} The strategy created by this controller and
+   * used to cache assets and respond to fetch events.
+   */
+  get strategy() {
+    return this._strategy;
+  }
+  /**
+   * Adds items to the precache list, removing any duplicates and
+   * stores the files in the
+   * {@link workbox-core.cacheNames|"precache cache"} when the service
+   * worker installs.
+   *
+   * This method can be called multiple times.
+   *
+   * @param {Array<Object|string>} [entries=[]] Array of entries to precache.
+   */
+  precache(e) {
+    this.addToCacheList(e), this._installAndActiveListenersAdded || (self.addEventListener("install", this.install), self.addEventListener("activate", this.activate), this._installAndActiveListenersAdded = !0);
+  }
+  /**
+   * This method will add items to the precache list, removing duplicates
+   * and ensuring the information is valid.
+   *
+   * @param {Array<workbox-precaching.PrecacheController.PrecacheEntry|string>} entries
+   *     Array of entries to precache.
+   */
+  addToCacheList(e) {
+    const n = [];
+    for (const s of e) {
+      typeof s == "string" ? n.push(s) : s && s.revision === void 0 && n.push(s.url);
+      const { cacheKey: r, url: i } = en(s), a = typeof s != "string" && s.revision ? "reload" : "default";
+      if (this._urlsToCacheKeys.has(i) && this._urlsToCacheKeys.get(i) !== r)
+        throw new d("add-to-cache-list-conflicting-entries", {
+          firstEntry: this._urlsToCacheKeys.get(i),
+          secondEntry: r
+        });
+      if (typeof s != "string" && s.integrity) {
+        if (this._cacheKeysToIntegrities.has(r) && this._cacheKeysToIntegrities.get(r) !== s.integrity)
+          throw new d("add-to-cache-list-conflicting-integrities", {
+            url: i
+          });
+        this._cacheKeysToIntegrities.set(r, s.integrity);
+      }
+      if (this._urlsToCacheKeys.set(i, r), this._urlsToCacheModes.set(i, a), n.length > 0) {
+        const o = `Workbox is precaching URLs without revision info: ${n.join(", ")}
+This is generally NOT safe. Learn more at https://bit.ly/wb-precache`;
+        console.warn(o);
+      }
+    }
+  }
+  /**
+   * Precaches new and updated assets. Call this method from the service worker
+   * install event.
+   *
+   * Note: this method calls `event.waitUntil()` for you, so you do not need
+   * to call it yourself in your event handlers.
+   *
+   * @param {ExtendableEvent} event
+   * @return {Promise<workbox-precaching.InstallResult>}
+   */
+  install(e) {
+    return Ne(e, async () => {
+      const n = new tn();
+      this.strategy.plugins.push(n);
+      for (const [i, a] of this._urlsToCacheKeys) {
+        const o = this._cacheKeysToIntegrities.get(a), c = this._urlsToCacheModes.get(i), l = new Request(i, {
+          integrity: o,
+          cache: c,
+          credentials: "same-origin"
+        });
+        await Promise.all(this.strategy.handleAll({
+          params: { cacheKey: a },
+          request: l,
+          event: e
+        }));
+      }
+      const { updatedURLs: s, notUpdatedURLs: r } = n;
+      return { updatedURLs: s, notUpdatedURLs: r };
+    });
+  }
+  /**
+   * Deletes assets that are no longer present in the current precache manifest.
+   * Call this method from the service worker activate event.
+   *
+   * Note: this method calls `event.waitUntil()` for you, so you do not need
+   * to call it yourself in your event handlers.
+   *
+   * @param {ExtendableEvent} event
+   * @return {Promise<workbox-precaching.CleanupResult>}
+   */
+  activate(e) {
+    return Ne(e, async () => {
+      const n = await self.caches.open(this.strategy.cacheName), s = await n.keys(), r = new Set(this._urlsToCacheKeys.values()), i = [];
+      for (const a of s)
+        r.has(a.url) || (await n.delete(a), i.push(a.url));
+      return { deletedURLs: i };
+    });
+  }
+  /**
+   * Returns a mapping of a precached URL to the corresponding cache key, taking
+   * into account the revision information for the URL.
+   *
+   * @return {Map<string, string>} A URL to cache key mapping.
+   */
+  getURLsToCacheKeys() {
+    return this._urlsToCacheKeys;
+  }
+  /**
+   * Returns a list of all the URLs that have been precached by the current
+   * service worker.
+   *
+   * @return {Array<string>} The precached URLs.
+   */
+  getCachedURLs() {
+    return [...this._urlsToCacheKeys.keys()];
+  }
+  /**
+   * Returns the cache key used for storing a given URL. If that URL is
+   * unversioned, like `/index.html', then the cache key will be the original
+   * URL with a search parameter appended to it.
+   *
+   * @param {string} url A URL whose cache key you want to look up.
+   * @return {string} The versioned URL that corresponds to a cache key
+   * for the original URL, or undefined if that URL isn't precached.
+   */
+  getCacheKeyForURL(e) {
+    const n = new URL(e, location.href);
+    return this._urlsToCacheKeys.get(n.href);
+  }
+  /**
+   * @param {string} url A cache key whose SRI you want to look up.
+   * @return {string} The subresource integrity associated with the cache key,
+   * or undefined if it's not set.
+   */
+  getIntegrityForCacheKey(e) {
+    return this._cacheKeysToIntegrities.get(e);
+  }
+  /**
+   * This acts as a drop-in replacement for
+   * [`cache.match()`](https://developer.mozilla.org/en-US/docs/Web/API/Cache/match)
+   * with the following differences:
+   *
+   * - It knows what the name of the precache is, and only checks in that cache.
+   * - It allows you to pass in an "original" URL without versioning parameters,
+   * and it will automatically look up the correct cache key for the currently
+   * active revision of that URL.
+   *
+   * E.g., `matchPrecache('index.html')` will find the correct precached
+   * response for the currently active service worker, even if the actual cache
+   * key is `'/index.html?__WB_REVISION__=1234abcd'`.
+   *
+   * @param {string|Request} request The key (without revisioning parameters)
+   * to look up in the precache.
+   * @return {Promise<Response|undefined>}
+   */
+  async matchPrecache(e) {
+    const n = e instanceof Request ? e.url : e, s = this.getCacheKeyForURL(n);
+    if (s)
+      return (await self.caches.open(this.strategy.cacheName)).match(s);
+  }
+  /**
+   * Returns a function that looks up `url` in the precache (taking into
+   * account revision information), and returns the corresponding `Response`.
+   *
+   * @param {string} url The precached URL which will be used to lookup the
+   * `Response`.
+   * @return {workbox-routing~handlerCallback}
+   */
+  createHandlerBoundToURL(e) {
+    const n = this.getCacheKeyForURL(e);
+    if (!n)
+      throw new d("non-precached-url", { url: e });
+    return (s) => (s.request = new Request(e), s.params = Object.assign({ cacheKey: n }, s.params), this.strategy.handle(s));
+  }
+}
+let ee;
+const Je = () => (ee || (ee = new rn()), ee);
+try {
+  self["workbox:routing:7.0.0"] && _();
+} catch {
+}
+const Ye = "GET", W = (t) => t && typeof t == "object" ? t : { handle: t };
+class B {
+  /**
+   * Constructor for Route class.
+   *
+   * @param {workbox-routing~matchCallback} match
+   * A callback function that determines whether the route matches a given
+   * `fetch` event by returning a non-falsy value.
+   * @param {workbox-routing~handlerCallback} handler A callback
+   * function that returns a Promise resolving to a Response.
+   * @param {string} [method='GET'] The HTTP method to match the Route
+   * against.
+   */
+  constructor(e, n, s = Ye) {
+    this.handler = W(n), this.match = e, this.method = s;
+  }
+  /**
+   *
+   * @param {workbox-routing-handlerCallback} handler A callback
+   * function that returns a Promise resolving to a Response
+   */
+  setCatchHandler(e) {
+    this.catchHandler = W(e);
+  }
+}
+class an extends B {
+  /**
+   * If the regular expression contains
+   * [capture groups]{@link https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp#grouping-back-references},
+   * the captured values will be passed to the
+   * {@link workbox-routing~handlerCallback} `params`
+   * argument.
+   *
+   * @param {RegExp} regExp The regular expression to match against URLs.
+   * @param {workbox-routing~handlerCallback} handler A callback
+   * function that returns a Promise resulting in a Response.
+   * @param {string} [method='GET'] The HTTP method to match the Route
+   * against.
+   */
+  constructor(e, n, s) {
+    const r = ({ url: i }) => {
+      const a = e.exec(i.href);
+      if (a && !(i.origin !== location.origin && a.index !== 0))
+        return a.slice(1);
+    };
+    super(r, n, s);
+  }
+}
+class on {
+  /**
+   * Initializes a new Router.
+   */
+  constructor() {
+    this._routes = /* @__PURE__ */ new Map(), this._defaultHandlerMap = /* @__PURE__ */ new Map();
+  }
+  /**
+   * @return {Map<string, Array<workbox-routing.Route>>} routes A `Map` of HTTP
+   * method name ('GET', etc.) to an array of all the corresponding `Route`
+   * instances that are registered.
+   */
+  get routes() {
+    return this._routes;
+  }
+  /**
+   * Adds a fetch event listener to respond to events when a route matches
+   * the event's request.
+   */
+  addFetchListener() {
+    self.addEventListener("fetch", (e) => {
+      const { request: n } = e, s = this.handleRequest({ request: n, event: e });
+      s && e.respondWith(s);
+    });
+  }
+  /**
+   * Adds a message event listener for URLs to cache from the window.
+   * This is useful to cache resources loaded on the page prior to when the
+   * service worker started controlling it.
+   *
+   * The format of the message data sent from the window should be as follows.
+   * Where the `urlsToCache` array may consist of URL strings or an array of
+   * URL string + `requestInit` object (the same as you'd pass to `fetch()`).
+   *
+   * ```
+   * {
+   *   type: 'CACHE_URLS',
+   *   payload: {
+   *     urlsToCache: [
+   *       './script1.js',
+   *       './script2.js',
+   *       ['./script3.js', {mode: 'no-cors'}],
+   *     ],
+   *   },
+   * }
+   * ```
+   */
+  addCacheListener() {
+    self.addEventListener("message", (e) => {
+      if (e.data && e.data.type === "CACHE_URLS") {
+        const { payload: n } = e.data, s = Promise.all(n.urlsToCache.map((r) => {
+          typeof r == "string" && (r = [r]);
+          const i = new Request(...r);
+          return this.handleRequest({ request: i, event: e });
+        }));
+        e.waitUntil(s), e.ports && e.ports[0] && s.then(() => e.ports[0].postMessage(!0));
+      }
+    });
+  }
+  /**
+   * Apply the routing rules to a FetchEvent object to get a Response from an
+   * appropriate Route's handler.
+   *
+   * @param {Object} options
+   * @param {Request} options.request The request to handle.
+   * @param {ExtendableEvent} options.event The event that triggered the
+   *     request.
+   * @return {Promise<Response>|undefined} A promise is returned if a
+   *     registered route can handle the request. If there is no matching
+   *     route and there's no `defaultHandler`, `undefined` is returned.
+   */
+  handleRequest({ request: e, event: n }) {
+    const s = new URL(e.url, location.href);
+    if (!s.protocol.startsWith("http"))
+      return;
+    const r = s.origin === location.origin, { params: i, route: a } = this.findMatchingRoute({
+      event: n,
+      request: e,
+      sameOrigin: r,
+      url: s
+    });
+    let o = a && a.handler;
+    const c = e.method;
+    if (!o && this._defaultHandlerMap.has(c) && (o = this._defaultHandlerMap.get(c)), !o)
+      return;
+    let l;
+    try {
+      l = o.handle({ url: s, request: e, event: n, params: i });
+    } catch (f) {
+      l = Promise.reject(f);
+    }
+    const u = a && a.catchHandler;
+    return l instanceof Promise && (this._catchHandler || u) && (l = l.catch(async (f) => {
+      if (u)
+        try {
+          return await u.handle({ url: s, request: e, event: n, params: i });
+        } catch (C) {
+          C instanceof Error && (f = C);
+        }
+      if (this._catchHandler)
+        return this._catchHandler.handle({ url: s, request: e, event: n });
+      throw f;
+    })), l;
+  }
+  /**
+   * Checks a request and URL (and optionally an event) against the list of
+   * registered routes, and if there's a match, returns the corresponding
+   * route along with any params generated by the match.
+   *
+   * @param {Object} options
+   * @param {URL} options.url
+   * @param {boolean} options.sameOrigin The result of comparing `url.origin`
+   *     against the current origin.
+   * @param {Request} options.request The request to match.
+   * @param {Event} options.event The corresponding event.
+   * @return {Object} An object with `route` and `params` properties.
+   *     They are populated if a matching route was found or `undefined`
+   *     otherwise.
+   */
+  findMatchingRoute({ url: e, sameOrigin: n, request: s, event: r }) {
+    const i = this._routes.get(s.method) || [];
+    for (const a of i) {
+      let o;
+      const c = a.match({ url: e, sameOrigin: n, request: s, event: r });
+      if (c)
+        return o = c, (Array.isArray(o) && o.length === 0 || c.constructor === Object && // eslint-disable-line
+        Object.keys(c).length === 0 || typeof c == "boolean") && (o = void 0), { route: a, params: o };
+    }
+    return {};
+  }
+  /**
+   * Define a default `handler` that's called when no routes explicitly
+   * match the incoming request.
+   *
+   * Each HTTP method ('GET', 'POST', etc.) gets its own default handler.
+   *
+   * Without a default handler, unmatched requests will go against the
+   * network as if there were no service worker present.
+   *
+   * @param {workbox-routing~handlerCallback} handler A callback
+   * function that returns a Promise resulting in a Response.
+   * @param {string} [method='GET'] The HTTP method to associate with this
+   * default handler. Each method has its own default.
+   */
+  setDefaultHandler(e, n = Ye) {
+    this._defaultHandlerMap.set(n, W(e));
+  }
+  /**
+   * If a Route throws an error while handling a request, this `handler`
+   * will be called and given a chance to provide a response.
+   *
+   * @param {workbox-routing~handlerCallback} handler A callback
+   * function that returns a Promise resulting in a Response.
+   */
+  setCatchHandler(e) {
+    this._catchHandler = W(e);
+  }
+  /**
+   * Registers a route with the router.
+   *
+   * @param {workbox-routing.Route} route The route to register.
+   */
+  registerRoute(e) {
+    this._routes.has(e.method) || this._routes.set(e.method, []), this._routes.get(e.method).push(e);
+  }
+  /**
+   * Unregisters a route with the router.
+   *
+   * @param {workbox-routing.Route} route The route to unregister.
+   */
+  unregisterRoute(e) {
+    if (!this._routes.has(e.method))
+      throw new d("unregister-route-but-not-found-with-method", {
+        method: e.method
+      });
+    const n = this._routes.get(e.method).indexOf(e);
+    if (n > -1)
+      this._routes.get(e.method).splice(n, 1);
+    else
+      throw new d("unregister-route-route-not-registered");
+  }
+}
+let x;
+const cn = () => (x || (x = new on(), x.addFetchListener(), x.addCacheListener()), x);
+function R(t, e, n) {
+  let s;
+  if (typeof t == "string") {
+    const i = new URL(t, location.href), a = ({ url: o }) => o.href === i.href;
+    s = new B(a, e, n);
+  } else if (t instanceof RegExp)
+    s = new an(t, e, n);
+  else if (typeof t == "function")
+    s = new B(t, e, n);
+  else if (t instanceof B)
+    s = t;
+  else
+    throw new d("unsupported-route-type", {
+      moduleName: "workbox-routing",
+      funcName: "registerRoute",
+      paramName: "capture"
+    });
+  return cn().registerRoute(s), s;
+}
+function ln(t, e = []) {
+  for (const n of [...t.searchParams.keys()])
+    e.some((s) => s.test(n)) && t.searchParams.delete(n);
+  return t;
+}
+function* un(t, { ignoreURLParametersMatching: e = [/^utm_/, /^fbclid$/], directoryIndex: n = "index.html", cleanURLs: s = !0, urlManipulation: r } = {}) {
+  const i = new URL(t, location.href);
+  i.hash = "", yield i.href;
+  const a = ln(i, e);
+  if (yield a.href, n && a.pathname.endsWith("/")) {
+    const o = new URL(a.href);
+    o.pathname += n, yield o.href;
+  }
+  if (s) {
+    const o = new URL(a.href);
+    o.pathname += ".html", yield o.href;
+  }
+  if (r) {
+    const o = r({ url: i });
+    for (const c of o)
+      yield c.href;
+  }
+}
+class hn extends B {
+  /**
+   * @param {PrecacheController} precacheController A `PrecacheController`
+   * instance used to both match requests and respond to fetch events.
+   * @param {Object} [options] Options to control how requests are matched
+   * against the list of precached URLs.
+   * @param {string} [options.directoryIndex=index.html] The `directoryIndex` will
+   * check cache entries for a URLs ending with '/' to see if there is a hit when
+   * appending the `directoryIndex` value.
+   * @param {Array<RegExp>} [options.ignoreURLParametersMatching=[/^utm_/, /^fbclid$/]] An
+   * array of regex's to remove search params when looking for a cache match.
+   * @param {boolean} [options.cleanURLs=true] The `cleanURLs` option will
+   * check the cache for the URL with a `.html` added to the end of the end.
+   * @param {workbox-precaching~urlManipulation} [options.urlManipulation]
+   * This is a function that should take a URL and return an array of
+   * alternative URLs that should be checked for precache matches.
+   */
+  constructor(e, n) {
+    const s = ({ request: r }) => {
+      const i = e.getURLsToCacheKeys();
+      for (const a of un(r.url, n)) {
+        const o = i.get(a);
+        if (o) {
+          const c = e.getIntegrityForCacheKey(o);
+          return { cacheKey: o, integrity: c };
+        }
+      }
+    };
+    super(s, e.strategy);
+  }
+}
+function dn(t) {
+  const e = Je(), n = new hn(e, t);
+  R(n);
+}
+function fn(t) {
+  Je().precache(t);
+}
+function pn(t, e) {
+  fn(t), dn(e);
+}
+const Qe = {
+  /**
+   * Returns a valid response (to allow caching) if the status is 200 (OK) or
+   * 0 (opaque).
+   *
+   * @param {Object} options
+   * @param {Response} options.response
+   * @return {Response|null}
+   *
+   * @private
+   */
+  cacheWillUpdate: async ({ response: t }) => t.status === 200 || t.status === 0 ? t : null
+};
+class Xe extends J {
+  /**
+   * @param {Object} [options]
+   * @param {string} [options.cacheName] Cache name to store and retrieve
+   * requests. Defaults to cache names provided by
+   * {@link workbox-core.cacheNames}.
+   * @param {Array<Object>} [options.plugins] [Plugins]{@link https://developers.google.com/web/tools/workbox/guides/using-plugins}
+   * to use in conjunction with this caching strategy.
+   * @param {Object} [options.fetchOptions] Values passed along to the
+   * [`init`](https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/fetch#Parameters)
+   * of [non-navigation](https://github.com/GoogleChrome/workbox/issues/1796)
+   * `fetch()` requests made by this strategy.
+   * @param {Object} [options.matchOptions] [`CacheQueryOptions`](https://w3c.github.io/ServiceWorker/#dictdef-cachequeryoptions)
+   */
+  constructor(e = {}) {
+    super(e), this.plugins.some((n) => "cacheWillUpdate" in n) || this.plugins.unshift(Qe);
+  }
+  /**
+   * @private
+   * @param {Request|string} request A request to run this strategy for.
+   * @param {workbox-strategies.StrategyHandler} handler The event that
+   *     triggered the request.
+   * @return {Promise<Response>}
+   */
+  async _handle(e, n) {
+    const s = n.fetchAndCachePut(e).catch(() => {
+    });
+    n.waitUntil(s);
+    let r = await n.cacheMatch(e), i;
+    if (!r)
+      try {
+        r = await s;
+      } catch (a) {
+        a instanceof Error && (i = a);
+      }
+    if (!r)
+      throw new d("no-response", { url: e.url, error: i });
+    return r;
+  }
+}
+class Ze extends J {
+  /**
+   * @private
+   * @param {Request|string} request A request to run this strategy for.
+   * @param {workbox-strategies.StrategyHandler} handler The event that
+   *     triggered the request.
+   * @return {Promise<Response>}
+   */
+  async _handle(e, n) {
+    let s = await n.cacheMatch(e), r;
+    if (!s)
+      try {
+        s = await n.fetchAndCachePut(e);
+      } catch (i) {
+        i instanceof Error && (r = i);
+      }
+    if (!s)
+      throw new d("no-response", { url: e.url, error: r });
+    return s;
+  }
+}
+try {
+  self["workbox:cacheable-response:7.0.0"] && _();
+} catch {
+}
+class gn {
+  /**
+   * To construct a new CacheableResponse instance you must provide at least
+   * one of the `config` properties.
+   *
+   * If both `statuses` and `headers` are specified, then both conditions must
+   * be met for the `Response` to be considered cacheable.
+   *
+   * @param {Object} config
+   * @param {Array<number>} [config.statuses] One or more status codes that a
+   * `Response` can have and be considered cacheable.
+   * @param {Object<string,string>} [config.headers] A mapping of header names
+   * and expected values that a `Response` can have and be considered cacheable.
+   * If multiple headers are provided, only one needs to be present.
+   */
+  constructor(e = {}) {
+    this._statuses = e.statuses, this._headers = e.headers;
+  }
+  /**
+   * Checks a response to see whether it's cacheable or not, based on this
+   * object's configuration.
+   *
+   * @param {Response} response The response whose cacheability is being
+   * checked.
+   * @return {boolean} `true` if the `Response` is cacheable, and `false`
+   * otherwise.
+   */
+  isResponseCacheable(e) {
+    let n = !0;
+    return this._statuses && (n = this._statuses.includes(e.status)), this._headers && n && (n = Object.keys(this._headers).some((s) => e.headers.get(s) === this._headers[s])), n;
+  }
+}
+class we {
+  /**
+   * To construct a new CacheableResponsePlugin instance you must provide at
+   * least one of the `config` properties.
+   *
+   * If both `statuses` and `headers` are specified, then both conditions must
+   * be met for the `Response` to be considered cacheable.
+   *
+   * @param {Object} config
+   * @param {Array<number>} [config.statuses] One or more status codes that a
+   * `Response` can have and be considered cacheable.
+   * @param {Object<string,string>} [config.headers] A mapping of header names
+   * and expected values that a `Response` can have and be considered cacheable.
+   * If multiple headers are provided, only one needs to be present.
+   */
+  constructor(e) {
+    this.cacheWillUpdate = async ({ response: n }) => this._cacheableResponse.isResponseCacheable(n) ? n : null, this._cacheableResponse = new gn(e);
+  }
+}
+const mn = (t, e) => e.some((n) => t instanceof n);
+let Oe, Me;
+function wn() {
+  return Oe || (Oe = [
+    IDBDatabase,
+    IDBObjectStore,
+    IDBIndex,
+    IDBCursor,
+    IDBTransaction
+  ]);
+}
+function bn() {
+  return Me || (Me = [
+    IDBCursor.prototype.advance,
+    IDBCursor.prototype.continue,
+    IDBCursor.prototype.continuePrimaryKey
+  ]);
+}
+const et = /* @__PURE__ */ new WeakMap(), ue = /* @__PURE__ */ new WeakMap(), tt = /* @__PURE__ */ new WeakMap(), te = /* @__PURE__ */ new WeakMap(), be = /* @__PURE__ */ new WeakMap();
+function yn(t) {
+  const e = new Promise((n, s) => {
+    const r = () => {
+      t.removeEventListener("success", i), t.removeEventListener("error", a);
+    }, i = () => {
+      n(w(t.result)), r();
+    }, a = () => {
+      s(t.error), r();
+    };
+    t.addEventListener("success", i), t.addEventListener("error", a);
+  });
+  return e.then((n) => {
+    n instanceof IDBCursor && et.set(n, t);
+  }).catch(() => {
+  }), be.set(e, t), e;
+}
+function _n(t) {
+  if (ue.has(t))
+    return;
+  const e = new Promise((n, s) => {
+    const r = () => {
+      t.removeEventListener("complete", i), t.removeEventListener("error", a), t.removeEventListener("abort", a);
+    }, i = () => {
+      n(), r();
+    }, a = () => {
+      s(t.error || new DOMException("AbortError", "AbortError")), r();
+    };
+    t.addEventListener("complete", i), t.addEventListener("error", a), t.addEventListener("abort", a);
+  });
+  ue.set(t, e);
+}
+let he = {
+  get(t, e, n) {
+    if (t instanceof IDBTransaction) {
+      if (e === "done")
+        return ue.get(t);
+      if (e === "objectStoreNames")
+        return t.objectStoreNames || tt.get(t);
+      if (e === "store")
+        return n.objectStoreNames[1] ? void 0 : n.objectStore(n.objectStoreNames[0]);
+    }
+    return w(t[e]);
+  },
+  set(t, e, n) {
+    return t[e] = n, !0;
+  },
+  has(t, e) {
+    return t instanceof IDBTransaction && (e === "done" || e === "store") ? !0 : e in t;
+  }
+};
+function En(t) {
+  he = t(he);
+}
+function Cn(t) {
+  return t === IDBDatabase.prototype.transaction && !("objectStoreNames" in IDBTransaction.prototype) ? function(e, ...n) {
+    const s = t.call(ne(this), e, ...n);
+    return tt.set(s, e.sort ? e.sort() : [e]), w(s);
+  } : bn().includes(t) ? function(...e) {
+    return t.apply(ne(this), e), w(et.get(this));
+  } : function(...e) {
+    return w(t.apply(ne(this), e));
+  };
+}
+function In(t) {
+  return typeof t == "function" ? Cn(t) : (t instanceof IDBTransaction && _n(t), mn(t, wn()) ? new Proxy(t, he) : t);
+}
+function w(t) {
+  if (t instanceof IDBRequest)
+    return yn(t);
+  if (te.has(t))
+    return te.get(t);
+  const e = In(t);
+  return e !== t && (te.set(t, e), be.set(e, t)), e;
+}
+const ne = (t) => be.get(t);
+function $(t, e, { blocked: n, upgrade: s, blocking: r, terminated: i } = {}) {
+  const a = indexedDB.open(t, e), o = w(a);
+  return s && a.addEventListener("upgradeneeded", (c) => {
+    s(w(a.result), c.oldVersion, c.newVersion, w(a.transaction), c);
+  }), n && a.addEventListener("blocked", (c) => n(
+    // Casting due to https://github.com/microsoft/TypeScript-DOM-lib-generator/pull/1405
+    c.oldVersion,
+    c.newVersion,
+    c
+  )), o.then((c) => {
+    i && c.addEventListener("close", () => i()), r && c.addEventListener("versionchange", (l) => r(l.oldVersion, l.newVersion, l));
+  }).catch(() => {
+  }), o;
+}
+function K(t, { blocked: e } = {}) {
+  const n = indexedDB.deleteDatabase(t);
+  return e && n.addEventListener("blocked", (s) => e(
+    // Casting due to https://github.com/microsoft/TypeScript-DOM-lib-generator/pull/1405
+    s.oldVersion,
+    s
+  )), w(n).then(() => {
+  });
+}
+const Sn = ["get", "getKey", "getAll", "getAllKeys", "count"], vn = ["put", "add", "delete", "clear"], se = /* @__PURE__ */ new Map();
+function xe(t, e) {
+  if (!(t instanceof IDBDatabase && !(e in t) && typeof e == "string"))
+    return;
+  if (se.get(e))
+    return se.get(e);
+  const n = e.replace(/FromIndex$/, ""), s = e !== n, r = vn.includes(n);
+  if (
+    // Bail if the target doesn't exist on the target. Eg, getAll isn't in Edge.
+    !(n in (s ? IDBIndex : IDBObjectStore).prototype) || !(r || Sn.includes(n))
+  )
+    return;
+  const i = async function(a, ...o) {
+    const c = this.transaction(a, r ? "readwrite" : "readonly");
+    let l = c.store;
+    return s && (l = l.index(o.shift())), (await Promise.all([
+      l[n](...o),
+      r && c.done
+    ]))[0];
+  };
+  return se.set(e, i), i;
+}
+En((t) => ({
+  ...t,
+  get: (e, n, s) => xe(e, n) || t.get(e, n, s),
+  has: (e, n) => !!xe(e, n) || t.has(e, n)
+}));
+try {
+  self["workbox:expiration:7.0.0"] && _();
+} catch {
+}
+const Tn = "workbox-expiration", P = "cache-entries", Pe = (t) => {
+  const e = new URL(t, location.href);
+  return e.hash = "", e.href;
+};
+class An {
+  /**
+   *
+   * @param {string} cacheName
+   *
+   * @private
+   */
+  constructor(e) {
+    this._db = null, this._cacheName = e;
+  }
+  /**
+   * Performs an upgrade of indexedDB.
+   *
+   * @param {IDBPDatabase<CacheDbSchema>} db
+   *
+   * @private
+   */
+  _upgradeDb(e) {
+    const n = e.createObjectStore(P, { keyPath: "id" });
+    n.createIndex("cacheName", "cacheName", { unique: !1 }), n.createIndex("timestamp", "timestamp", { unique: !1 });
+  }
+  /**
+   * Performs an upgrade of indexedDB and deletes deprecated DBs.
+   *
+   * @param {IDBPDatabase<CacheDbSchema>} db
+   *
+   * @private
+   */
+  _upgradeDbAndDeleteOldDbs(e) {
+    this._upgradeDb(e), this._cacheName && K(this._cacheName);
+  }
+  /**
+   * @param {string} url
+   * @param {number} timestamp
+   *
+   * @private
+   */
+  async setTimestamp(e, n) {
+    e = Pe(e);
+    const s = {
+      url: e,
+      timestamp: n,
+      cacheName: this._cacheName,
+      // Creating an ID from the URL and cache name won't be necessary once
+      // Edge switches to Chromium and all browsers we support work with
+      // array keyPaths.
+      id: this._getId(e)
+    }, i = (await this.getDb()).transaction(P, "readwrite", {
+      durability: "relaxed"
+    });
+    await i.store.put(s), await i.done;
+  }
+  /**
+   * Returns the timestamp stored for a given URL.
+   *
+   * @param {string} url
+   * @return {number | undefined}
+   *
+   * @private
+   */
+  async getTimestamp(e) {
+    const s = await (await this.getDb()).get(P, this._getId(e));
+    return s == null ? void 0 : s.timestamp;
+  }
+  /**
+   * Iterates through all the entries in the object store (from newest to
+   * oldest) and removes entries once either `maxCount` is reached or the
+   * entry's timestamp is less than `minTimestamp`.
+   *
+   * @param {number} minTimestamp
+   * @param {number} maxCount
+   * @return {Array<string>}
+   *
+   * @private
+   */
+  async expireEntries(e, n) {
+    const s = await this.getDb();
+    let r = await s.transaction(P).store.index("timestamp").openCursor(null, "prev");
+    const i = [];
+    let a = 0;
+    for (; r; ) {
+      const c = r.value;
+      c.cacheName === this._cacheName && (e && c.timestamp < e || n && a >= n ? i.push(r.value) : a++), r = await r.continue();
+    }
+    const o = [];
+    for (const c of i)
+      await s.delete(P, c.id), o.push(c.url);
+    return o;
+  }
+  /**
+   * Takes a URL and returns an ID that will be unique in the object store.
+   *
+   * @param {string} url
+   * @return {string}
+   *
+   * @private
+   */
+  _getId(e) {
+    return this._cacheName + "|" + Pe(e);
+  }
+  /**
+   * Returns an open connection to the database.
+   *
+   * @private
+   */
+  async getDb() {
+    return this._db || (this._db = await $(Tn, 1, {
+      upgrade: this._upgradeDbAndDeleteOldDbs.bind(this)
+    })), this._db;
+  }
+}
+class Dn {
+  /**
+   * To construct a new CacheExpiration instance you must provide at least
+   * one of the `config` properties.
+   *
+   * @param {string} cacheName Name of the cache to apply restrictions to.
+   * @param {Object} config
+   * @param {number} [config.maxEntries] The maximum number of entries to cache.
+   * Entries used the least will be removed as the maximum is reached.
+   * @param {number} [config.maxAgeSeconds] The maximum age of an entry before
+   * it's treated as stale and removed.
+   * @param {Object} [config.matchOptions] The [`CacheQueryOptions`](https://developer.mozilla.org/en-US/docs/Web/API/Cache/delete#Parameters)
+   * that will be used when calling `delete()` on the cache.
+   */
+  constructor(e, n = {}) {
+    this._isRunning = !1, this._rerunRequested = !1, this._maxEntries = n.maxEntries, this._maxAgeSeconds = n.maxAgeSeconds, this._matchOptions = n.matchOptions, this._cacheName = e, this._timestampModel = new An(e);
+  }
+  /**
+   * Expires entries for the given cache and given criteria.
+   */
+  async expireEntries() {
+    if (this._isRunning) {
+      this._rerunRequested = !0;
+      return;
+    }
+    this._isRunning = !0;
+    const e = this._maxAgeSeconds ? Date.now() - this._maxAgeSeconds * 1e3 : 0, n = await this._timestampModel.expireEntries(e, this._maxEntries), s = await self.caches.open(this._cacheName);
+    for (const r of n)
+      await s.delete(r, this._matchOptions);
+    this._isRunning = !1, this._rerunRequested && (this._rerunRequested = !1, Ge(this.expireEntries()));
+  }
+  /**
+   * Update the timestamp for the given URL. This ensures the when
+   * removing entries based on maximum entries, most recently used
+   * is accurate or when expiring, the timestamp is up-to-date.
+   *
+   * @param {string} url
+   */
+  async updateTimestamp(e) {
+    await this._timestampModel.setTimestamp(e, Date.now());
+  }
+  /**
+   * Can be used to check if a URL has expired or not before it's used.
+   *
+   * This requires a look up from IndexedDB, so can be slow.
+   *
+   * Note: This method will not remove the cached entry, call
+   * `expireEntries()` to remove indexedDB and Cache entries.
+   *
+   * @param {string} url
+   * @return {boolean}
+   */
+  async isURLExpired(e) {
+    if (this._maxAgeSeconds) {
+      const n = await this._timestampModel.getTimestamp(e), s = Date.now() - this._maxAgeSeconds * 1e3;
+      return n !== void 0 ? n < s : !0;
+    } else
+      return !1;
+  }
+  /**
+   * Removes the IndexedDB object store used to keep track of cache expiration
+   * metadata.
+   */
+  async delete() {
+    this._rerunRequested = !1, await this._timestampModel.expireEntries(1 / 0);
+  }
+}
+class nt {
+  /**
+   * @param {ExpirationPluginOptions} config
+   * @param {number} [config.maxEntries] The maximum number of entries to cache.
+   * Entries used the least will be removed as the maximum is reached.
+   * @param {number} [config.maxAgeSeconds] The maximum age of an entry before
+   * it's treated as stale and removed.
+   * @param {Object} [config.matchOptions] The [`CacheQueryOptions`](https://developer.mozilla.org/en-US/docs/Web/API/Cache/delete#Parameters)
+   * that will be used when calling `delete()` on the cache.
+   * @param {boolean} [config.purgeOnQuotaError] Whether to opt this cache in to
+   * automatic deletion if the available storage quota has been exceeded.
+   */
+  constructor(e = {}) {
+    this.cachedResponseWillBeUsed = async ({ event: n, request: s, cacheName: r, cachedResponse: i }) => {
+      if (!i)
+        return null;
+      const a = this._isResponseDateFresh(i), o = this._getCacheExpiration(r);
+      Ge(o.expireEntries());
+      const c = o.updateTimestamp(s.url);
+      if (n)
+        try {
+          n.waitUntil(c);
+        } catch {
+        }
+      return a ? i : null;
+    }, this.cacheDidUpdate = async ({ cacheName: n, request: s }) => {
+      const r = this._getCacheExpiration(n);
+      await r.updateTimestamp(s.url), await r.expireEntries();
+    }, this._config = e, this._maxAgeSeconds = e.maxAgeSeconds, this._cacheExpirations = /* @__PURE__ */ new Map(), e.purgeOnQuotaError && Ht(() => this.deleteCacheAndMetadata());
+  }
+  /**
+   * A simple helper method to return a CacheExpiration instance for a given
+   * cache name.
+   *
+   * @param {string} cacheName
+   * @return {CacheExpiration}
+   *
+   * @private
+   */
+  _getCacheExpiration(e) {
+    if (e === F.getRuntimeName())
+      throw new d("expire-custom-caches-only");
+    let n = this._cacheExpirations.get(e);
+    return n || (n = new Dn(e, this._config), this._cacheExpirations.set(e, n)), n;
+  }
+  /**
+   * @param {Response} cachedResponse
+   * @return {boolean}
+   *
+   * @private
+   */
+  _isResponseDateFresh(e) {
+    if (!this._maxAgeSeconds)
+      return !0;
+    const n = this._getDateHeaderTimestamp(e);
+    if (n === null)
+      return !0;
+    const s = Date.now();
+    return n >= s - this._maxAgeSeconds * 1e3;
+  }
+  /**
+   * This method will extract the data header and parse it into a useful
+   * value.
+   *
+   * @param {Response} cachedResponse
+   * @return {number|null}
+   *
+   * @private
+   */
+  _getDateHeaderTimestamp(e) {
+    if (!e.headers.has("date"))
+      return null;
+    const n = e.headers.get("date"), r = new Date(n).getTime();
+    return isNaN(r) ? null : r;
+  }
+  /**
+   * This is a helper method that performs two operations:
+   *
+   * - Deletes *all* the underlying Cache instances associated with this plugin
+   * instance, by calling caches.delete() on your behalf.
+   * - Deletes the metadata from IndexedDB used to keep track of expiration
+   * details for each Cache instance.
+   *
+   * When using cache expiration, calling this method is preferable to calling
+   * `caches.delete()` directly, since this will ensure that the IndexedDB
+   * metadata is also cleanly removed and open IndexedDB instances are deleted.
+   *
+   * Note that if you're *not* using cache expiration for a given cache, calling
+   * `caches.delete()` and passing in the cache's name should be sufficient.
+   * There is no Workbox-specific method needed for cleanup in that case.
+   */
+  async deleteCacheAndMetadata() {
+    for (const [e, n] of this._cacheExpirations)
+      await self.caches.delete(e), await n.delete();
+    this._cacheExpirations = /* @__PURE__ */ new Map();
+  }
+}
+try {
+  self["workbox:recipes:7.0.0"] && _();
+} catch {
+}
+function kn(t = {}) {
+  const e = `${t.cachePrefix || "google-fonts"}-stylesheets`, n = `${t.cachePrefix || "google-fonts"}-webfonts`, s = t.maxAgeSeconds || 60 * 60 * 24 * 365, r = t.maxEntries || 30;
+  R(({ url: i }) => i.origin === "https://fonts.googleapis.com", new Xe({
+    cacheName: e
+  })), R(({ url: i }) => i.origin === "https://fonts.gstatic.com", new Ze({
+    cacheName: n,
+    plugins: [
+      new we({
+        statuses: [0, 200]
+      }),
+      new nt({
+        maxAgeSeconds: s,
+        maxEntries: r
+      })
+    ]
+  }));
+}
+function st(t) {
+  self.addEventListener("install", (e) => {
+    const n = t.urls.map((s) => t.strategy.handleAll({
+      event: e,
+      request: new Request(s)
+    })[1]);
+    e.waitUntil(Promise.all(n));
+  });
+}
+function Rn(t = {}) {
+  const e = ({ request: c }) => c.destination === "image", n = t.cacheName || "images", s = t.matchCallback || e, r = t.maxAgeSeconds || 30 * 24 * 60 * 60, i = t.maxEntries || 60, a = t.plugins || [];
+  a.push(new we({
+    statuses: [0, 200]
+  })), a.push(new nt({
+    maxEntries: i,
+    maxAgeSeconds: r
+  }));
+  const o = new Ze({
+    cacheName: n,
+    plugins: a
+  });
+  R(s, o), t.warmCache && st({ urls: t.warmCache, strategy: o });
+}
+function Nn(t = {}) {
+  const e = ({ request: a }) => a.destination === "style" || a.destination === "script" || a.destination === "worker", n = t.cacheName || "static-resources", s = t.matchCallback || e, r = t.plugins || [];
+  r.push(new we({
+    statuses: [0, 200]
+  }));
+  const i = new Xe({
+    cacheName: n,
+    plugins: r
+  });
+  R(s, i), t.warmCache && st({ urls: t.warmCache, strategy: i });
+}
+class On extends J {
+  /**
+   * @param {Object} [options]
+   * @param {string} [options.cacheName] Cache name to store and retrieve
+   * requests. Defaults to cache names provided by
+   * {@link workbox-core.cacheNames}.
+   * @param {Array<Object>} [options.plugins] [Plugins]{@link https://developers.google.com/web/tools/workbox/guides/using-plugins}
+   * to use in conjunction with this caching strategy.
+   * @param {Object} [options.fetchOptions] Values passed along to the
+   * [`init`](https://developer.mozilla.org/en-US/docs/Web/API/WindowOrWorkerGlobalScope/fetch#Parameters)
+   * of [non-navigation](https://github.com/GoogleChrome/workbox/issues/1796)
+   * `fetch()` requests made by this strategy.
+   * @param {Object} [options.matchOptions] [`CacheQueryOptions`](https://w3c.github.io/ServiceWorker/#dictdef-cachequeryoptions)
+   * @param {number} [options.networkTimeoutSeconds] If set, any network requests
+   * that fail to respond within the timeout will fallback to the cache.
+   *
+   * This option can be used to combat
+   * "[lie-fi]{@link https://developers.google.com/web/fundamentals/performance/poor-connectivity/#lie-fi}"
+   * scenarios.
+   */
+  constructor(e = {}) {
+    super(e), this.plugins.some((n) => "cacheWillUpdate" in n) || this.plugins.unshift(Qe), this._networkTimeoutSeconds = e.networkTimeoutSeconds || 0;
+  }
+  /**
+   * @private
+   * @param {Request|string} request A request to run this strategy for.
+   * @param {workbox-strategies.StrategyHandler} handler The event that
+   *     triggered the request.
+   * @return {Promise<Response>}
+   */
+  async _handle(e, n) {
+    const s = [], r = [];
+    let i;
+    if (this._networkTimeoutSeconds) {
+      const { id: c, promise: l } = this._getTimeoutPromise({ request: e, logs: s, handler: n });
+      i = c, r.push(l);
+    }
+    const a = this._getNetworkPromise({
+      timeoutId: i,
+      request: e,
+      logs: s,
+      handler: n
+    });
+    r.push(a);
+    const o = await n.waitUntil((async () => await n.waitUntil(Promise.race(r)) || // If Promise.race() resolved with null, it might be due to a network
+    // timeout + a cache miss. If that were to happen, we'd rather wait until
+    // the networkPromise resolves instead of returning null.
+    // Note that it's fine to await an already-resolved promise, so we don't
+    // have to check to see if it's still "in flight".
+    await a)());
+    if (!o)
+      throw new d("no-response", { url: e.url });
+    return o;
+  }
+  /**
+   * @param {Object} options
+   * @param {Request} options.request
+   * @param {Array} options.logs A reference to the logs array
+   * @param {Event} options.event
+   * @return {Promise<Response>}
+   *
+   * @private
+   */
+  _getTimeoutPromise({ request: e, logs: n, handler: s }) {
+    let r;
+    return {
+      promise: new Promise((a) => {
+        r = setTimeout(async () => {
+          a(await s.cacheMatch(e));
+        }, this._networkTimeoutSeconds * 1e3);
+      }),
+      id: r
+    };
+  }
+  /**
+   * @param {Object} options
+   * @param {number|undefined} options.timeoutId
+   * @param {Request} options.request
+   * @param {Array} options.logs A reference to the logs Array.
+   * @param {Event} options.event
+   * @return {Promise<Response>}
+   *
+   * @private
+   */
+  async _getNetworkPromise({ timeoutId: e, request: n, logs: s, handler: r }) {
+    let i, a;
+    try {
+      a = await r.fetchAndCachePut(n);
+    } catch (o) {
+      o instanceof Error && (i = o);
+    }
+    return e && clearTimeout(e), (i || !a) && (a = await r.cacheMatch(n)), a;
+  }
+}
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const rt = function(t) {
+  const e = [];
+  let n = 0;
+  for (let s = 0; s < t.length; s++) {
+    let r = t.charCodeAt(s);
+    r < 128 ? e[n++] = r : r < 2048 ? (e[n++] = r >> 6 | 192, e[n++] = r & 63 | 128) : (r & 64512) === 55296 && s + 1 < t.length && (t.charCodeAt(s + 1) & 64512) === 56320 ? (r = 65536 + ((r & 1023) << 10) + (t.charCodeAt(++s) & 1023), e[n++] = r >> 18 | 240, e[n++] = r >> 12 & 63 | 128, e[n++] = r >> 6 & 63 | 128, e[n++] = r & 63 | 128) : (e[n++] = r >> 12 | 224, e[n++] = r >> 6 & 63 | 128, e[n++] = r & 63 | 128);
+  }
+  return e;
+}, Mn = function(t) {
+  const e = [];
+  let n = 0, s = 0;
+  for (; n < t.length; ) {
+    const r = t[n++];
+    if (r < 128)
+      e[s++] = String.fromCharCode(r);
+    else if (r > 191 && r < 224) {
+      const i = t[n++];
+      e[s++] = String.fromCharCode((r & 31) << 6 | i & 63);
+    } else if (r > 239 && r < 365) {
+      const i = t[n++], a = t[n++], o = t[n++], c = ((r & 7) << 18 | (i & 63) << 12 | (a & 63) << 6 | o & 63) - 65536;
+      e[s++] = String.fromCharCode(55296 + (c >> 10)), e[s++] = String.fromCharCode(56320 + (c & 1023));
+    } else {
+      const i = t[n++], a = t[n++];
+      e[s++] = String.fromCharCode((r & 15) << 12 | (i & 63) << 6 | a & 63);
+    }
+  }
+  return e.join("");
+}, it = {
+  /**
+   * Maps bytes to characters.
+   */
+  byteToCharMap_: null,
+  /**
+   * Maps characters to bytes.
+   */
+  charToByteMap_: null,
+  /**
+   * Maps bytes to websafe characters.
+   * @private
+   */
+  byteToCharMapWebSafe_: null,
+  /**
+   * Maps websafe characters to bytes.
+   * @private
+   */
+  charToByteMapWebSafe_: null,
+  /**
+   * Our default alphabet, shared between
+   * ENCODED_VALS and ENCODED_VALS_WEBSAFE
+   */
+  ENCODED_VALS_BASE: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",
+  /**
+   * Our default alphabet. Value 64 (=) is special; it means "nothing."
+   */
+  get ENCODED_VALS() {
+    return this.ENCODED_VALS_BASE + "+/=";
+  },
+  /**
+   * Our websafe alphabet.
+   */
+  get ENCODED_VALS_WEBSAFE() {
+    return this.ENCODED_VALS_BASE + "-_.";
+  },
+  /**
+   * Whether this browser supports the atob and btoa functions. This extension
+   * started at Mozilla but is now implemented by many browsers. We use the
+   * ASSUME_* variables to avoid pulling in the full useragent detection library
+   * but still allowing the standard per-browser compilations.
+   *
+   */
+  HAS_NATIVE_SUPPORT: typeof atob == "function",
+  /**
+   * Base64-encode an array of bytes.
+   *
+   * @param input An array of bytes (numbers with
+   *     value in [0, 255]) to encode.
+   * @param webSafe Boolean indicating we should use the
+   *     alternative alphabet.
+   * @return The base64 encoded string.
+   */
+  encodeByteArray(t, e) {
+    if (!Array.isArray(t))
+      throw Error("encodeByteArray takes an array as a parameter");
+    this.init_();
+    const n = e ? this.byteToCharMapWebSafe_ : this.byteToCharMap_, s = [];
+    for (let r = 0; r < t.length; r += 3) {
+      const i = t[r], a = r + 1 < t.length, o = a ? t[r + 1] : 0, c = r + 2 < t.length, l = c ? t[r + 2] : 0, u = i >> 2, f = (i & 3) << 4 | o >> 4;
+      let C = (o & 15) << 2 | l >> 6, j = l & 63;
+      c || (j = 64, a || (C = 64)), s.push(n[u], n[f], n[C], n[j]);
+    }
+    return s.join("");
+  },
+  /**
+   * Base64-encode a string.
+   *
+   * @param input A string to encode.
+   * @param webSafe If true, we should use the
+   *     alternative alphabet.
+   * @return The base64 encoded string.
+   */
+  encodeString(t, e) {
+    return this.HAS_NATIVE_SUPPORT && !e ? btoa(t) : this.encodeByteArray(rt(t), e);
+  },
+  /**
+   * Base64-decode a string.
+   *
+   * @param input to decode.
+   * @param webSafe True if we should use the
+   *     alternative alphabet.
+   * @return string representing the decoded value.
+   */
+  decodeString(t, e) {
+    return this.HAS_NATIVE_SUPPORT && !e ? atob(t) : Mn(this.decodeStringToByteArray(t, e));
+  },
+  /**
+   * Base64-decode a string.
+   *
+   * In base-64 decoding, groups of four characters are converted into three
+   * bytes.  If the encoder did not apply padding, the input length may not
+   * be a multiple of 4.
+   *
+   * In this case, the last group will have fewer than 4 characters, and
+   * padding will be inferred.  If the group has one or two characters, it decodes
+   * to one byte.  If the group has three characters, it decodes to two bytes.
+   *
+   * @param input Input to decode.
+   * @param webSafe True if we should use the web-safe alphabet.
+   * @return bytes representing the decoded value.
+   */
+  decodeStringToByteArray(t, e) {
+    this.init_();
+    const n = e ? this.charToByteMapWebSafe_ : this.charToByteMap_, s = [];
+    for (let r = 0; r < t.length; ) {
+      const i = n[t.charAt(r++)], o = r < t.length ? n[t.charAt(r)] : 0;
+      ++r;
+      const l = r < t.length ? n[t.charAt(r)] : 64;
+      ++r;
+      const f = r < t.length ? n[t.charAt(r)] : 64;
+      if (++r, i == null || o == null || l == null || f == null)
+        throw new xn();
+      const C = i << 2 | o >> 4;
+      if (s.push(C), l !== 64) {
+        const j = o << 4 & 240 | l >> 2;
+        if (s.push(j), f !== 64) {
+          const Ft = l << 6 & 192 | f;
+          s.push(Ft);
+        }
+      }
+    }
+    return s;
+  },
+  /**
+   * Lazy static initialization function. Called before
+   * accessing any of the static map variables.
+   * @private
+   */
+  init_() {
+    if (!this.byteToCharMap_) {
+      this.byteToCharMap_ = {}, this.charToByteMap_ = {}, this.byteToCharMapWebSafe_ = {}, this.charToByteMapWebSafe_ = {};
+      for (let t = 0; t < this.ENCODED_VALS.length; t++)
+        this.byteToCharMap_[t] = this.ENCODED_VALS.charAt(t), this.charToByteMap_[this.byteToCharMap_[t]] = t, this.byteToCharMapWebSafe_[t] = this.ENCODED_VALS_WEBSAFE.charAt(t), this.charToByteMapWebSafe_[this.byteToCharMapWebSafe_[t]] = t, t >= this.ENCODED_VALS_BASE.length && (this.charToByteMap_[this.ENCODED_VALS_WEBSAFE.charAt(t)] = t, this.charToByteMapWebSafe_[this.ENCODED_VALS.charAt(t)] = t);
+    }
+  }
+};
+class xn extends Error {
+  constructor() {
+    super(...arguments), this.name = "DecodeBase64StringError";
+  }
+}
+const Pn = function(t) {
+  const e = rt(t);
+  return it.encodeByteArray(e, !0);
+}, at = function(t) {
+  return Pn(t).replace(/\./g, "");
+}, Ln = function(t) {
+  try {
+    return it.decodeString(t, !0);
+  } catch (e) {
+    console.error("base64Decode failed: ", e);
+  }
+  return null;
+};
+/**
+ * @license
+ * Copyright 2022 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+function Bn() {
+  if (typeof self < "u")
+    return self;
+  if (typeof window < "u")
+    return window;
+  if (typeof global < "u")
+    return global;
+  throw new Error("Unable to locate global object.");
+}
+/**
+ * @license
+ * Copyright 2022 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const Un = () => Bn().__FIREBASE_DEFAULTS__, Fn = () => {
+  if (typeof process > "u" || typeof process.env > "u")
+    return;
+  const t = process.env.__FIREBASE_DEFAULTS__;
+  if (t)
+    return JSON.parse(t);
+}, $n = () => {
+  if (typeof document > "u")
+    return;
+  let t;
+  try {
+    t = document.cookie.match(/__FIREBASE_DEFAULTS__=([^;]+)/);
+  } catch {
+    return;
+  }
+  const e = t && Ln(t[1]);
+  return e && JSON.parse(e);
+}, jn = () => {
+  try {
+    return Un() || Fn() || $n();
+  } catch (t) {
+    console.info(`Unable to get __FIREBASE_DEFAULTS__ due to: ${t}`);
+    return;
+  }
+}, ot = () => {
+  var t;
+  return (t = jn()) === null || t === void 0 ? void 0 : t.config;
+};
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+class Hn {
+  constructor() {
+    this.reject = () => {
+    }, this.resolve = () => {
+    }, this.promise = new Promise((e, n) => {
+      this.resolve = e, this.reject = n;
+    });
+  }
+  /**
+   * Our API internals are not promiseified and cannot because our callback APIs have subtle expectations around
+   * invoking promises inline, which Promises are forbidden to do. This method accepts an optional node-style callback
+   * and returns a node-style callback which will resolve or reject the Deferred's promise.
+   */
+  wrapCallback(e) {
+    return (n, s) => {
+      n ? this.reject(n) : this.resolve(s), typeof e == "function" && (this.promise.catch(() => {
+      }), e.length === 1 ? e(n) : e(n, s));
+    };
+  }
+}
+function ct() {
+  try {
+    return typeof indexedDB == "object";
+  } catch {
+    return !1;
+  }
+}
+function lt() {
+  return new Promise((t, e) => {
+    try {
+      let n = !0;
+      const s = "validate-browser-context-for-indexeddb-analytics-module", r = self.indexedDB.open(s);
+      r.onsuccess = () => {
+        r.result.close(), n || self.indexedDB.deleteDatabase(s), t(!0);
+      }, r.onupgradeneeded = () => {
+        n = !1;
+      }, r.onerror = () => {
+        var i;
+        e(((i = r.error) === null || i === void 0 ? void 0 : i.message) || "");
+      };
+    } catch (n) {
+      e(n);
+    }
+  });
+}
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const Kn = "FirebaseError";
+class O extends Error {
+  constructor(e, n, s) {
+    super(n), this.code = e, this.customData = s, this.name = Kn, Object.setPrototypeOf(this, O.prototype), Error.captureStackTrace && Error.captureStackTrace(this, Y.prototype.create);
+  }
+}
+class Y {
+  constructor(e, n, s) {
+    this.service = e, this.serviceName = n, this.errors = s;
+  }
+  create(e, ...n) {
+    const s = n[0] || {}, r = `${this.service}/${e}`, i = this.errors[e], a = i ? Wn(i, s) : "Error", o = `${this.serviceName}: ${a} (${r}).`;
+    return new O(r, o, s);
+  }
+}
+function Wn(t, e) {
+  return t.replace(Vn, (n, s) => {
+    const r = e[s];
+    return r != null ? String(r) : `<${s}?>`;
+  });
+}
+const Vn = /\{\$([^}]+)}/g;
+function de(t, e) {
+  if (t === e)
+    return !0;
+  const n = Object.keys(t), s = Object.keys(e);
+  for (const r of n) {
+    if (!s.includes(r))
+      return !1;
+    const i = t[r], a = e[r];
+    if (Le(i) && Le(a)) {
+      if (!de(i, a))
+        return !1;
+    } else if (i !== a)
+      return !1;
+  }
+  for (const r of s)
+    if (!n.includes(r))
+      return !1;
+  return !0;
+}
+function Le(t) {
+  return t !== null && typeof t == "object";
+}
+/**
+ * @license
+ * Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+function ut(t) {
+  return t && t._delegate ? t._delegate : t;
+}
+class v {
+  /**
+   *
+   * @param name The public service name, e.g. app, auth, firestore, database
+   * @param instanceFactory Service factory responsible for creating the public interface
+   * @param type whether the service provided by the component is public or private
+   */
+  constructor(e, n, s) {
+    this.name = e, this.instanceFactory = n, this.type = s, this.multipleInstances = !1, this.serviceProps = {}, this.instantiationMode = "LAZY", this.onInstanceCreated = null;
+  }
+  setInstantiationMode(e) {
+    return this.instantiationMode = e, this;
+  }
+  setMultipleInstances(e) {
+    return this.multipleInstances = e, this;
+  }
+  setServiceProps(e) {
+    return this.serviceProps = e, this;
+  }
+  setInstanceCreatedCallback(e) {
+    return this.onInstanceCreated = e, this;
+  }
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const I = "[DEFAULT]";
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+class qn {
+  constructor(e, n) {
+    this.name = e, this.container = n, this.component = null, this.instances = /* @__PURE__ */ new Map(), this.instancesDeferred = /* @__PURE__ */ new Map(), this.instancesOptions = /* @__PURE__ */ new Map(), this.onInitCallbacks = /* @__PURE__ */ new Map();
+  }
+  /**
+   * @param identifier A provider can provide mulitple instances of a service
+   * if this.component.multipleInstances is true.
+   */
+  get(e) {
+    const n = this.normalizeInstanceIdentifier(e);
+    if (!this.instancesDeferred.has(n)) {
+      const s = new Hn();
+      if (this.instancesDeferred.set(n, s), this.isInitialized(n) || this.shouldAutoInitialize())
+        try {
+          const r = this.getOrInitializeService({
+            instanceIdentifier: n
+          });
+          r && s.resolve(r);
+        } catch {
+        }
+    }
+    return this.instancesDeferred.get(n).promise;
+  }
+  getImmediate(e) {
+    var n;
+    const s = this.normalizeInstanceIdentifier(e == null ? void 0 : e.identifier), r = (n = e == null ? void 0 : e.optional) !== null && n !== void 0 ? n : !1;
+    if (this.isInitialized(s) || this.shouldAutoInitialize())
+      try {
+        return this.getOrInitializeService({
+          instanceIdentifier: s
+        });
+      } catch (i) {
+        if (r)
+          return null;
+        throw i;
+      }
+    else {
+      if (r)
+        return null;
+      throw Error(`Service ${this.name} is not available`);
+    }
+  }
+  getComponent() {
+    return this.component;
+  }
+  setComponent(e) {
+    if (e.name !== this.name)
+      throw Error(`Mismatching Component ${e.name} for Provider ${this.name}.`);
+    if (this.component)
+      throw Error(`Component for ${this.name} has already been provided`);
+    if (this.component = e, !!this.shouldAutoInitialize()) {
+      if (Gn(e))
+        try {
+          this.getOrInitializeService({ instanceIdentifier: I });
+        } catch {
+        }
+      for (const [n, s] of this.instancesDeferred.entries()) {
+        const r = this.normalizeInstanceIdentifier(n);
+        try {
+          const i = this.getOrInitializeService({
+            instanceIdentifier: r
+          });
+          s.resolve(i);
+        } catch {
+        }
+      }
+    }
+  }
+  clearInstance(e = I) {
+    this.instancesDeferred.delete(e), this.instancesOptions.delete(e), this.instances.delete(e);
+  }
+  // app.delete() will call this method on every provider to delete the services
+  // TODO: should we mark the provider as deleted?
+  async delete() {
+    const e = Array.from(this.instances.values());
+    await Promise.all([
+      ...e.filter((n) => "INTERNAL" in n).map((n) => n.INTERNAL.delete()),
+      ...e.filter((n) => "_delete" in n).map((n) => n._delete())
+    ]);
+  }
+  isComponentSet() {
+    return this.component != null;
+  }
+  isInitialized(e = I) {
+    return this.instances.has(e);
+  }
+  getOptions(e = I) {
+    return this.instancesOptions.get(e) || {};
+  }
+  initialize(e = {}) {
+    const { options: n = {} } = e, s = this.normalizeInstanceIdentifier(e.instanceIdentifier);
+    if (this.isInitialized(s))
+      throw Error(`${this.name}(${s}) has already been initialized`);
+    if (!this.isComponentSet())
+      throw Error(`Component ${this.name} has not been registered yet`);
+    const r = this.getOrInitializeService({
+      instanceIdentifier: s,
+      options: n
+    });
+    for (const [i, a] of this.instancesDeferred.entries()) {
+      const o = this.normalizeInstanceIdentifier(i);
+      s === o && a.resolve(r);
+    }
+    return r;
+  }
+  /**
+   *
+   * @param callback - a function that will be invoked  after the provider has been initialized by calling provider.initialize().
+   * The function is invoked SYNCHRONOUSLY, so it should not execute any longrunning tasks in order to not block the program.
+   *
+   * @param identifier An optional instance identifier
+   * @returns a function to unregister the callback
+   */
+  onInit(e, n) {
+    var s;
+    const r = this.normalizeInstanceIdentifier(n), i = (s = this.onInitCallbacks.get(r)) !== null && s !== void 0 ? s : /* @__PURE__ */ new Set();
+    i.add(e), this.onInitCallbacks.set(r, i);
+    const a = this.instances.get(r);
+    return a && e(a, r), () => {
+      i.delete(e);
+    };
+  }
+  /**
+   * Invoke onInit callbacks synchronously
+   * @param instance the service instance`
+   */
+  invokeOnInitCallbacks(e, n) {
+    const s = this.onInitCallbacks.get(n);
+    if (s)
+      for (const r of s)
+        try {
+          r(e, n);
+        } catch {
+        }
+  }
+  getOrInitializeService({ instanceIdentifier: e, options: n = {} }) {
+    let s = this.instances.get(e);
+    if (!s && this.component && (s = this.component.instanceFactory(this.container, {
+      instanceIdentifier: zn(e),
+      options: n
+    }), this.instances.set(e, s), this.instancesOptions.set(e, n), this.invokeOnInitCallbacks(s, e), this.component.onInstanceCreated))
+      try {
+        this.component.onInstanceCreated(this.container, e, s);
+      } catch {
+      }
+    return s || null;
+  }
+  normalizeInstanceIdentifier(e = I) {
+    return this.component ? this.component.multipleInstances ? e : I : e;
+  }
+  shouldAutoInitialize() {
+    return !!this.component && this.component.instantiationMode !== "EXPLICIT";
+  }
+}
+function zn(t) {
+  return t === I ? void 0 : t;
+}
+function Gn(t) {
+  return t.instantiationMode === "EAGER";
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+class Jn {
+  constructor(e) {
+    this.name = e, this.providers = /* @__PURE__ */ new Map();
+  }
+  /**
+   *
+   * @param component Component being added
+   * @param overwrite When a component with the same name has already been registered,
+   * if overwrite is true: overwrite the existing component with the new component and create a new
+   * provider with the new component. It can be useful in tests where you want to use different mocks
+   * for different tests.
+   * if overwrite is false: throw an exception
+   */
+  addComponent(e) {
+    const n = this.getProvider(e.name);
+    if (n.isComponentSet())
+      throw new Error(`Component ${e.name} has already been registered with ${this.name}`);
+    n.setComponent(e);
+  }
+  addOrOverwriteComponent(e) {
+    this.getProvider(e.name).isComponentSet() && this.providers.delete(e.name), this.addComponent(e);
+  }
+  /**
+   * getProvider provides a type safe interface where it can only be called with a field name
+   * present in NameServiceMapping interface.
+   *
+   * Firebase SDKs providing services should extend NameServiceMapping interface to register
+   * themselves.
+   */
+  getProvider(e) {
+    if (this.providers.has(e))
+      return this.providers.get(e);
+    const n = new qn(e, this);
+    return this.providers.set(e, n), n;
+  }
+  getProviders() {
+    return Array.from(this.providers.values());
+  }
+}
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+var h;
+(function(t) {
+  t[t.DEBUG = 0] = "DEBUG", t[t.VERBOSE = 1] = "VERBOSE", t[t.INFO = 2] = "INFO", t[t.WARN = 3] = "WARN", t[t.ERROR = 4] = "ERROR", t[t.SILENT = 5] = "SILENT";
+})(h || (h = {}));
+const Yn = {
+  debug: h.DEBUG,
+  verbose: h.VERBOSE,
+  info: h.INFO,
+  warn: h.WARN,
+  error: h.ERROR,
+  silent: h.SILENT
+}, Qn = h.INFO, Xn = {
+  [h.DEBUG]: "log",
+  [h.VERBOSE]: "log",
+  [h.INFO]: "info",
+  [h.WARN]: "warn",
+  [h.ERROR]: "error"
+}, Zn = (t, e, ...n) => {
+  if (e < t.logLevel)
+    return;
+  const s = (/* @__PURE__ */ new Date()).toISOString(), r = Xn[e];
+  if (r)
+    console[r](`[${s}]  ${t.name}:`, ...n);
+  else
+    throw new Error(`Attempted to log a message with an invalid logType (value: ${e})`);
+};
+class es {
+  /**
+   * Gives you an instance of a Logger to capture messages according to
+   * Firebase's logging scheme.
+   *
+   * @param name The name that the logs will be associated with
+   */
+  constructor(e) {
+    this.name = e, this._logLevel = Qn, this._logHandler = Zn, this._userLogHandler = null;
+  }
+  get logLevel() {
+    return this._logLevel;
+  }
+  set logLevel(e) {
+    if (!(e in h))
+      throw new TypeError(`Invalid value "${e}" assigned to \`logLevel\``);
+    this._logLevel = e;
+  }
+  // Workaround for setter/getter having to be the same type.
+  setLogLevel(e) {
+    this._logLevel = typeof e == "string" ? Yn[e] : e;
+  }
+  get logHandler() {
+    return this._logHandler;
+  }
+  set logHandler(e) {
+    if (typeof e != "function")
+      throw new TypeError("Value assigned to `logHandler` must be a function");
+    this._logHandler = e;
+  }
+  get userLogHandler() {
+    return this._userLogHandler;
+  }
+  set userLogHandler(e) {
+    this._userLogHandler = e;
+  }
+  /**
+   * The functions below are all based on the `console` interface
+   */
+  debug(...e) {
+    this._userLogHandler && this._userLogHandler(this, h.DEBUG, ...e), this._logHandler(this, h.DEBUG, ...e);
+  }
+  log(...e) {
+    this._userLogHandler && this._userLogHandler(this, h.VERBOSE, ...e), this._logHandler(this, h.VERBOSE, ...e);
+  }
+  info(...e) {
+    this._userLogHandler && this._userLogHandler(this, h.INFO, ...e), this._logHandler(this, h.INFO, ...e);
+  }
+  warn(...e) {
+    this._userLogHandler && this._userLogHandler(this, h.WARN, ...e), this._logHandler(this, h.WARN, ...e);
+  }
+  error(...e) {
+    this._userLogHandler && this._userLogHandler(this, h.ERROR, ...e), this._logHandler(this, h.ERROR, ...e);
+  }
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+class ts {
+  constructor(e) {
+    this.container = e;
+  }
+  // In initial implementation, this will be called by installations on
+  // auth token refresh, and installations will send this string.
+  getPlatformInfoString() {
+    return this.container.getProviders().map((n) => {
+      if (ns(n)) {
+        const s = n.getImmediate();
+        return `${s.library}/${s.version}`;
+      } else
+        return null;
+    }).filter((n) => n).join(" ");
+  }
+}
+function ns(t) {
+  const e = t.getComponent();
+  return (e == null ? void 0 : e.type) === "VERSION";
+}
+const fe = "@firebase/app", Be = "0.10.10";
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const b = new es("@firebase/app"), ss = "@firebase/app-compat", rs = "@firebase/analytics-compat", is = "@firebase/analytics", as = "@firebase/app-check-compat", os = "@firebase/app-check", cs = "@firebase/auth", ls = "@firebase/auth-compat", us = "@firebase/database", hs = "@firebase/database-compat", ds = "@firebase/functions", fs = "@firebase/functions-compat", ps = "@firebase/installations", gs = "@firebase/installations-compat", ms = "@firebase/messaging", ws = "@firebase/messaging-compat", bs = "@firebase/performance", ys = "@firebase/performance-compat", _s = "@firebase/remote-config", Es = "@firebase/remote-config-compat", Cs = "@firebase/storage", Is = "@firebase/storage-compat", Ss = "@firebase/firestore", vs = "@firebase/vertexai-preview", Ts = "@firebase/firestore-compat", As = "firebase";
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const pe = "[DEFAULT]", Ds = {
+  [fe]: "fire-core",
+  [ss]: "fire-core-compat",
+  [is]: "fire-analytics",
+  [rs]: "fire-analytics-compat",
+  [os]: "fire-app-check",
+  [as]: "fire-app-check-compat",
+  [cs]: "fire-auth",
+  [ls]: "fire-auth-compat",
+  [us]: "fire-rtdb",
+  [hs]: "fire-rtdb-compat",
+  [ds]: "fire-fn",
+  [fs]: "fire-fn-compat",
+  [ps]: "fire-iid",
+  [gs]: "fire-iid-compat",
+  [ms]: "fire-fcm",
+  [ws]: "fire-fcm-compat",
+  [bs]: "fire-perf",
+  [ys]: "fire-perf-compat",
+  [_s]: "fire-rc",
+  [Es]: "fire-rc-compat",
+  [Cs]: "fire-gcs",
+  [Is]: "fire-gcs-compat",
+  [Ss]: "fire-fst",
+  [Ts]: "fire-fst-compat",
+  [vs]: "fire-vertex",
+  "fire-js": "fire-js",
+  [As]: "fire-js-all"
+};
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const V = /* @__PURE__ */ new Map(), ks = /* @__PURE__ */ new Map(), ge = /* @__PURE__ */ new Map();
+function Ue(t, e) {
+  try {
+    t.container.addComponent(e);
+  } catch (n) {
+    b.debug(`Component ${e.name} failed to register with FirebaseApp ${t.name}`, n);
+  }
+}
+function N(t) {
+  const e = t.name;
+  if (ge.has(e))
+    return b.debug(`There were multiple attempts to register component ${e}.`), !1;
+  ge.set(e, t);
+  for (const n of V.values())
+    Ue(n, t);
+  for (const n of ks.values())
+    Ue(n, t);
+  return !0;
+}
+function ye(t, e) {
+  const n = t.container.getProvider("heartbeat").getImmediate({ optional: !0 });
+  return n && n.triggerHeartbeat(), t.container.getProvider(e);
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const Rs = {
+  "no-app": "No Firebase App '{$appName}' has been created - call initializeApp() first",
+  "bad-app-name": "Illegal App name: '{$appName}'",
+  "duplicate-app": "Firebase App named '{$appName}' already exists with different options or config",
+  "app-deleted": "Firebase App named '{$appName}' already deleted",
+  "server-app-deleted": "Firebase Server App has been deleted",
+  "no-options": "Need to provide options, when not being deployed to hosting via source.",
+  "invalid-app-argument": "firebase.{$appName}() takes either no argument or a Firebase App instance.",
+  "invalid-log-argument": "First argument to `onLog` must be null or a function.",
+  "idb-open": "Error thrown when opening IndexedDB. Original error: {$originalErrorMessage}.",
+  "idb-get": "Error thrown when reading from IndexedDB. Original error: {$originalErrorMessage}.",
+  "idb-set": "Error thrown when writing to IndexedDB. Original error: {$originalErrorMessage}.",
+  "idb-delete": "Error thrown when deleting from IndexedDB. Original error: {$originalErrorMessage}.",
+  "finalization-registry-not-supported": "FirebaseServerApp deleteOnDeref field defined but the JS runtime does not support FinalizationRegistry.",
+  "invalid-server-app-environment": "FirebaseServerApp is not for use in browser environments."
+}, E = new Y("app", "Firebase", Rs);
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+class Ns {
+  constructor(e, n, s) {
+    this._isDeleted = !1, this._options = Object.assign({}, e), this._config = Object.assign({}, n), this._name = n.name, this._automaticDataCollectionEnabled = n.automaticDataCollectionEnabled, this._container = s, this.container.addComponent(new v(
+      "app",
+      () => this,
+      "PUBLIC"
+      /* ComponentType.PUBLIC */
+    ));
+  }
+  get automaticDataCollectionEnabled() {
+    return this.checkDestroyed(), this._automaticDataCollectionEnabled;
+  }
+  set automaticDataCollectionEnabled(e) {
+    this.checkDestroyed(), this._automaticDataCollectionEnabled = e;
+  }
+  get name() {
+    return this.checkDestroyed(), this._name;
+  }
+  get options() {
+    return this.checkDestroyed(), this._options;
+  }
+  get config() {
+    return this.checkDestroyed(), this._config;
+  }
+  get container() {
+    return this._container;
+  }
+  get isDeleted() {
+    return this._isDeleted;
+  }
+  set isDeleted(e) {
+    this._isDeleted = e;
+  }
+  /**
+   * This function will throw an Error if the App has already been deleted -
+   * use before performing API actions on the App.
+   */
+  checkDestroyed() {
+    if (this.isDeleted)
+      throw E.create("app-deleted", { appName: this._name });
+  }
+}
+function ht(t, e = {}) {
+  let n = t;
+  typeof e != "object" && (e = { name: e });
+  const s = Object.assign({ name: pe, automaticDataCollectionEnabled: !1 }, e), r = s.name;
+  if (typeof r != "string" || !r)
+    throw E.create("bad-app-name", {
+      appName: String(r)
+    });
+  if (n || (n = ot()), !n)
+    throw E.create(
+      "no-options"
+      /* AppError.NO_OPTIONS */
+    );
+  const i = V.get(r);
+  if (i) {
+    if (de(n, i.options) && de(s, i.config))
+      return i;
+    throw E.create("duplicate-app", { appName: r });
+  }
+  const a = new Jn(r);
+  for (const c of ge.values())
+    a.addComponent(c);
+  const o = new Ns(n, s, a);
+  return V.set(r, o), o;
+}
+function Os(t = pe) {
+  const e = V.get(t);
+  if (!e && t === pe && ot())
+    return ht();
+  if (!e)
+    throw E.create("no-app", { appName: t });
+  return e;
+}
+function k(t, e, n) {
+  var s;
+  let r = (s = Ds[t]) !== null && s !== void 0 ? s : t;
+  n && (r += `-${n}`);
+  const i = r.match(/\s|\//), a = e.match(/\s|\//);
+  if (i || a) {
+    const o = [
+      `Unable to register library "${r}" with version "${e}":`
+    ];
+    i && o.push(`library name "${r}" contains illegal characters (whitespace or "/")`), i && a && o.push("and"), a && o.push(`version name "${e}" contains illegal characters (whitespace or "/")`), b.warn(o.join(" "));
+    return;
+  }
+  N(new v(
+    `${r}-version`,
+    () => ({ library: r, version: e }),
+    "VERSION"
+    /* ComponentType.VERSION */
+  ));
+}
+/**
+ * @license
+ * Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const Ms = "firebase-heartbeat-database", xs = 1, U = "firebase-heartbeat-store";
+let re = null;
+function dt() {
+  return re || (re = $(Ms, xs, {
+    upgrade: (t, e) => {
+      switch (e) {
+        case 0:
+          try {
+            t.createObjectStore(U);
+          } catch (n) {
+            console.warn(n);
+          }
+      }
+    }
+  }).catch((t) => {
+    throw E.create("idb-open", {
+      originalErrorMessage: t.message
+    });
+  })), re;
+}
+async function Ps(t) {
+  try {
+    const n = (await dt()).transaction(U), s = await n.objectStore(U).get(ft(t));
+    return await n.done, s;
+  } catch (e) {
+    if (e instanceof O)
+      b.warn(e.message);
+    else {
+      const n = E.create("idb-get", {
+        originalErrorMessage: e == null ? void 0 : e.message
+      });
+      b.warn(n.message);
+    }
+  }
+}
+async function Fe(t, e) {
+  try {
+    const s = (await dt()).transaction(U, "readwrite");
+    await s.objectStore(U).put(e, ft(t)), await s.done;
+  } catch (n) {
+    if (n instanceof O)
+      b.warn(n.message);
+    else {
+      const s = E.create("idb-set", {
+        originalErrorMessage: n == null ? void 0 : n.message
+      });
+      b.warn(s.message);
+    }
+  }
+}
+function ft(t) {
+  return `${t.name}!${t.options.appId}`;
+}
+/**
+ * @license
+ * Copyright 2021 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const Ls = 1024, Bs = 30 * 24 * 60 * 60 * 1e3;
+class Us {
+  constructor(e) {
+    this.container = e, this._heartbeatsCache = null;
+    const n = this.container.getProvider("app").getImmediate();
+    this._storage = new $s(n), this._heartbeatsCachePromise = this._storage.read().then((s) => (this._heartbeatsCache = s, s));
+  }
+  /**
+   * Called to report a heartbeat. The function will generate
+   * a HeartbeatsByUserAgent object, update heartbeatsCache, and persist it
+   * to IndexedDB.
+   * Note that we only store one heartbeat per day. So if a heartbeat for today is
+   * already logged, subsequent calls to this function in the same day will be ignored.
+   */
+  async triggerHeartbeat() {
+    var e, n;
+    try {
+      const r = this.container.getProvider("platform-logger").getImmediate().getPlatformInfoString(), i = $e();
+      return ((e = this._heartbeatsCache) === null || e === void 0 ? void 0 : e.heartbeats) == null && (this._heartbeatsCache = await this._heartbeatsCachePromise, ((n = this._heartbeatsCache) === null || n === void 0 ? void 0 : n.heartbeats) == null) || this._heartbeatsCache.lastSentHeartbeatDate === i || this._heartbeatsCache.heartbeats.some((a) => a.date === i) ? void 0 : (this._heartbeatsCache.heartbeats.push({ date: i, agent: r }), this._heartbeatsCache.heartbeats = this._heartbeatsCache.heartbeats.filter((a) => {
+        const o = new Date(a.date).valueOf();
+        return Date.now() - o <= Bs;
+      }), this._storage.overwrite(this._heartbeatsCache));
+    } catch (s) {
+      b.warn(s);
+    }
+  }
+  /**
+   * Returns a base64 encoded string which can be attached to the heartbeat-specific header directly.
+   * It also clears all heartbeats from memory as well as in IndexedDB.
+   *
+   * NOTE: Consuming product SDKs should not send the header if this method
+   * returns an empty string.
+   */
+  async getHeartbeatsHeader() {
+    var e;
+    try {
+      if (this._heartbeatsCache === null && await this._heartbeatsCachePromise, ((e = this._heartbeatsCache) === null || e === void 0 ? void 0 : e.heartbeats) == null || this._heartbeatsCache.heartbeats.length === 0)
+        return "";
+      const n = $e(), { heartbeatsToSend: s, unsentEntries: r } = Fs(this._heartbeatsCache.heartbeats), i = at(JSON.stringify({ version: 2, heartbeats: s }));
+      return this._heartbeatsCache.lastSentHeartbeatDate = n, r.length > 0 ? (this._heartbeatsCache.heartbeats = r, await this._storage.overwrite(this._heartbeatsCache)) : (this._heartbeatsCache.heartbeats = [], this._storage.overwrite(this._heartbeatsCache)), i;
+    } catch (n) {
+      return b.warn(n), "";
+    }
+  }
+}
+function $e() {
+  return (/* @__PURE__ */ new Date()).toISOString().substring(0, 10);
+}
+function Fs(t, e = Ls) {
+  const n = [];
+  let s = t.slice();
+  for (const r of t) {
+    const i = n.find((a) => a.agent === r.agent);
+    if (i) {
+      if (i.dates.push(r.date), je(n) > e) {
+        i.dates.pop();
+        break;
+      }
+    } else if (n.push({
+      agent: r.agent,
+      dates: [r.date]
+    }), je(n) > e) {
+      n.pop();
+      break;
+    }
+    s = s.slice(1);
+  }
+  return {
+    heartbeatsToSend: n,
+    unsentEntries: s
+  };
+}
+class $s {
+  constructor(e) {
+    this.app = e, this._canUseIndexedDBPromise = this.runIndexedDBEnvironmentCheck();
+  }
+  async runIndexedDBEnvironmentCheck() {
+    return ct() ? lt().then(() => !0).catch(() => !1) : !1;
+  }
+  /**
+   * Read all heartbeats.
+   */
+  async read() {
+    if (await this._canUseIndexedDBPromise) {
+      const n = await Ps(this.app);
+      return n != null && n.heartbeats ? n : { heartbeats: [] };
+    } else
+      return { heartbeats: [] };
+  }
+  // overwrite the storage with the provided heartbeats
+  async overwrite(e) {
+    var n;
+    if (await this._canUseIndexedDBPromise) {
+      const r = await this.read();
+      return Fe(this.app, {
+        lastSentHeartbeatDate: (n = e.lastSentHeartbeatDate) !== null && n !== void 0 ? n : r.lastSentHeartbeatDate,
+        heartbeats: e.heartbeats
+      });
+    } else
+      return;
+  }
+  // add heartbeats
+  async add(e) {
+    var n;
+    if (await this._canUseIndexedDBPromise) {
+      const r = await this.read();
+      return Fe(this.app, {
+        lastSentHeartbeatDate: (n = e.lastSentHeartbeatDate) !== null && n !== void 0 ? n : r.lastSentHeartbeatDate,
+        heartbeats: [
+          ...r.heartbeats,
+          ...e.heartbeats
+        ]
+      });
+    } else
+      return;
+  }
+}
+function je(t) {
+  return at(
+    // heartbeatsCache wrapper properties
+    JSON.stringify({ version: 2, heartbeats: t })
+  ).length;
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+function js(t) {
+  N(new v(
+    "platform-logger",
+    (e) => new ts(e),
+    "PRIVATE"
+    /* ComponentType.PRIVATE */
+  )), N(new v(
+    "heartbeat",
+    (e) => new Us(e),
+    "PRIVATE"
+    /* ComponentType.PRIVATE */
+  )), k(fe, Be, t), k(fe, Be, "esm2017"), k("fire-js", "");
+}
+js("");
+var Hs = "firebase", Ks = "10.13.1";
+/**
+ * @license
+ * Copyright 2020 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+k(Hs, Ks, "app");
+const pt = "@firebase/installations", _e = "0.6.8";
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const gt = 1e4, mt = `w:${_e}`, wt = "FIS_v2", Ws = "https://firebaseinstallations.googleapis.com/v1", Vs = 60 * 60 * 1e3, qs = "installations", zs = "Installations";
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const Gs = {
+  "missing-app-config-values": 'Missing App configuration value: "{$valueName}"',
+  "not-registered": "Firebase Installation is not registered.",
+  "installation-not-found": "Firebase Installation not found.",
+  "request-failed": '{$requestName} request failed with error "{$serverCode} {$serverStatus}: {$serverMessage}"',
+  "app-offline": "Could not process request. Application offline.",
+  "delete-pending-registration": "Can't delete installation while there is a pending registration request."
+}, T = new Y(qs, zs, Gs);
+function bt(t) {
+  return t instanceof O && t.code.includes(
+    "request-failed"
+    /* ErrorCode.REQUEST_FAILED */
+  );
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+function yt({ projectId: t }) {
+  return `${Ws}/projects/${t}/installations`;
+}
+function _t(t) {
+  return {
+    token: t.token,
+    requestStatus: 2,
+    expiresIn: Ys(t.expiresIn),
+    creationTime: Date.now()
+  };
+}
+async function Et(t, e) {
+  const s = (await e.json()).error;
+  return T.create("request-failed", {
+    requestName: t,
+    serverCode: s.code,
+    serverMessage: s.message,
+    serverStatus: s.status
+  });
+}
+function Ct({ apiKey: t }) {
+  return new Headers({
+    "Content-Type": "application/json",
+    Accept: "application/json",
+    "x-goog-api-key": t
+  });
+}
+function Js(t, { refreshToken: e }) {
+  const n = Ct(t);
+  return n.append("Authorization", Qs(e)), n;
+}
+async function It(t) {
+  const e = await t();
+  return e.status >= 500 && e.status < 600 ? t() : e;
+}
+function Ys(t) {
+  return Number(t.replace("s", "000"));
+}
+function Qs(t) {
+  return `${wt} ${t}`;
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+async function Xs({ appConfig: t, heartbeatServiceProvider: e }, { fid: n }) {
+  const s = yt(t), r = Ct(t), i = e.getImmediate({
+    optional: !0
+  });
+  if (i) {
+    const l = await i.getHeartbeatsHeader();
+    l && r.append("x-firebase-client", l);
+  }
+  const a = {
+    fid: n,
+    authVersion: wt,
+    appId: t.appId,
+    sdkVersion: mt
+  }, o = {
+    method: "POST",
+    headers: r,
+    body: JSON.stringify(a)
+  }, c = await It(() => fetch(s, o));
+  if (c.ok) {
+    const l = await c.json();
+    return {
+      fid: l.fid || n,
+      registrationStatus: 2,
+      refreshToken: l.refreshToken,
+      authToken: _t(l.authToken)
+    };
+  } else
+    throw await Et("Create Installation", c);
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+function St(t) {
+  return new Promise((e) => {
+    setTimeout(e, t);
+  });
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+function Zs(t) {
+  return btoa(String.fromCharCode(...t)).replace(/\+/g, "-").replace(/\//g, "_");
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const er = /^[cdef][\w-]{21}$/, me = "";
+function tr() {
+  try {
+    const t = new Uint8Array(17);
+    (self.crypto || self.msCrypto).getRandomValues(t), t[0] = 112 + t[0] % 16;
+    const n = nr(t);
+    return er.test(n) ? n : me;
+  } catch {
+    return me;
+  }
+}
+function nr(t) {
+  return Zs(t).substr(0, 22);
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+function Q(t) {
+  return `${t.appName}!${t.appId}`;
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const vt = /* @__PURE__ */ new Map();
+function Tt(t, e) {
+  const n = Q(t);
+  At(n, e), sr(n, e);
+}
+function At(t, e) {
+  const n = vt.get(t);
+  if (n)
+    for (const s of n)
+      s(e);
+}
+function sr(t, e) {
+  const n = rr();
+  n && n.postMessage({ key: t, fid: e }), ir();
+}
+let S = null;
+function rr() {
+  return !S && "BroadcastChannel" in self && (S = new BroadcastChannel("[Firebase] FID Change"), S.onmessage = (t) => {
+    At(t.data.key, t.data.fid);
+  }), S;
+}
+function ir() {
+  vt.size === 0 && S && (S.close(), S = null);
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const ar = "firebase-installations-database", or = 1, A = "firebase-installations-store";
+let ie = null;
+function Ee() {
+  return ie || (ie = $(ar, or, {
+    upgrade: (t, e) => {
+      switch (e) {
+        case 0:
+          t.createObjectStore(A);
+      }
+    }
+  })), ie;
+}
+async function q(t, e) {
+  const n = Q(t), r = (await Ee()).transaction(A, "readwrite"), i = r.objectStore(A), a = await i.get(n);
+  return await i.put(e, n), await r.done, (!a || a.fid !== e.fid) && Tt(t, e.fid), e;
+}
+async function Dt(t) {
+  const e = Q(t), s = (await Ee()).transaction(A, "readwrite");
+  await s.objectStore(A).delete(e), await s.done;
+}
+async function X(t, e) {
+  const n = Q(t), r = (await Ee()).transaction(A, "readwrite"), i = r.objectStore(A), a = await i.get(n), o = e(a);
+  return o === void 0 ? await i.delete(n) : await i.put(o, n), await r.done, o && (!a || a.fid !== o.fid) && Tt(t, o.fid), o;
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+async function Ce(t) {
+  let e;
+  const n = await X(t.appConfig, (s) => {
+    const r = cr(s), i = lr(t, r);
+    return e = i.registrationPromise, i.installationEntry;
+  });
+  return n.fid === me ? { installationEntry: await e } : {
+    installationEntry: n,
+    registrationPromise: e
+  };
+}
+function cr(t) {
+  const e = t || {
+    fid: tr(),
+    registrationStatus: 0
+    /* RequestStatus.NOT_STARTED */
+  };
+  return kt(e);
+}
+function lr(t, e) {
+  if (e.registrationStatus === 0) {
+    if (!navigator.onLine) {
+      const r = Promise.reject(T.create(
+        "app-offline"
+        /* ErrorCode.APP_OFFLINE */
+      ));
+      return {
+        installationEntry: e,
+        registrationPromise: r
+      };
+    }
+    const n = {
+      fid: e.fid,
+      registrationStatus: 1,
+      registrationTime: Date.now()
+    }, s = ur(t, n);
+    return { installationEntry: n, registrationPromise: s };
+  } else
+    return e.registrationStatus === 1 ? {
+      installationEntry: e,
+      registrationPromise: hr(t)
+    } : { installationEntry: e };
+}
+async function ur(t, e) {
+  try {
+    const n = await Xs(t, e);
+    return q(t.appConfig, n);
+  } catch (n) {
+    throw bt(n) && n.customData.serverCode === 409 ? await Dt(t.appConfig) : await q(t.appConfig, {
+      fid: e.fid,
+      registrationStatus: 0
+      /* RequestStatus.NOT_STARTED */
+    }), n;
+  }
+}
+async function hr(t) {
+  let e = await He(t.appConfig);
+  for (; e.registrationStatus === 1; )
+    await St(100), e = await He(t.appConfig);
+  if (e.registrationStatus === 0) {
+    const { installationEntry: n, registrationPromise: s } = await Ce(t);
+    return s || n;
+  }
+  return e;
+}
+function He(t) {
+  return X(t, (e) => {
+    if (!e)
+      throw T.create(
+        "installation-not-found"
+        /* ErrorCode.INSTALLATION_NOT_FOUND */
+      );
+    return kt(e);
+  });
+}
+function kt(t) {
+  return dr(t) ? {
+    fid: t.fid,
+    registrationStatus: 0
+    /* RequestStatus.NOT_STARTED */
+  } : t;
+}
+function dr(t) {
+  return t.registrationStatus === 1 && t.registrationTime + gt < Date.now();
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+async function fr({ appConfig: t, heartbeatServiceProvider: e }, n) {
+  const s = pr(t, n), r = Js(t, n), i = e.getImmediate({
+    optional: !0
+  });
+  if (i) {
+    const l = await i.getHeartbeatsHeader();
+    l && r.append("x-firebase-client", l);
+  }
+  const a = {
+    installation: {
+      sdkVersion: mt,
+      appId: t.appId
+    }
+  }, o = {
+    method: "POST",
+    headers: r,
+    body: JSON.stringify(a)
+  }, c = await It(() => fetch(s, o));
+  if (c.ok) {
+    const l = await c.json();
+    return _t(l);
+  } else
+    throw await Et("Generate Auth Token", c);
+}
+function pr(t, { fid: e }) {
+  return `${yt(t)}/${e}/authTokens:generate`;
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+async function Ie(t, e = !1) {
+  let n;
+  const s = await X(t.appConfig, (i) => {
+    if (!Rt(i))
+      throw T.create(
+        "not-registered"
+        /* ErrorCode.NOT_REGISTERED */
+      );
+    const a = i.authToken;
+    if (!e && wr(a))
+      return i;
+    if (a.requestStatus === 1)
+      return n = gr(t, e), i;
+    {
+      if (!navigator.onLine)
+        throw T.create(
+          "app-offline"
+          /* ErrorCode.APP_OFFLINE */
+        );
+      const o = yr(i);
+      return n = mr(t, o), o;
+    }
+  });
+  return n ? await n : s.authToken;
+}
+async function gr(t, e) {
+  let n = await Ke(t.appConfig);
+  for (; n.authToken.requestStatus === 1; )
+    await St(100), n = await Ke(t.appConfig);
+  const s = n.authToken;
+  return s.requestStatus === 0 ? Ie(t, e) : s;
+}
+function Ke(t) {
+  return X(t, (e) => {
+    if (!Rt(e))
+      throw T.create(
+        "not-registered"
+        /* ErrorCode.NOT_REGISTERED */
+      );
+    const n = e.authToken;
+    return _r(n) ? Object.assign(Object.assign({}, e), { authToken: {
+      requestStatus: 0
+      /* RequestStatus.NOT_STARTED */
+    } }) : e;
+  });
+}
+async function mr(t, e) {
+  try {
+    const n = await fr(t, e), s = Object.assign(Object.assign({}, e), { authToken: n });
+    return await q(t.appConfig, s), n;
+  } catch (n) {
+    if (bt(n) && (n.customData.serverCode === 401 || n.customData.serverCode === 404))
+      await Dt(t.appConfig);
+    else {
+      const s = Object.assign(Object.assign({}, e), { authToken: {
+        requestStatus: 0
+        /* RequestStatus.NOT_STARTED */
+      } });
+      await q(t.appConfig, s);
+    }
+    throw n;
+  }
+}
+function Rt(t) {
+  return t !== void 0 && t.registrationStatus === 2;
+}
+function wr(t) {
+  return t.requestStatus === 2 && !br(t);
+}
+function br(t) {
+  const e = Date.now();
+  return e < t.creationTime || t.creationTime + t.expiresIn < e + Vs;
+}
+function yr(t) {
+  const e = {
+    requestStatus: 1,
+    requestTime: Date.now()
+  };
+  return Object.assign(Object.assign({}, t), { authToken: e });
+}
+function _r(t) {
+  return t.requestStatus === 1 && t.requestTime + gt < Date.now();
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+async function Er(t) {
+  const e = t, { installationEntry: n, registrationPromise: s } = await Ce(e);
+  return s ? s.catch(console.error) : Ie(e).catch(console.error), n.fid;
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+async function Cr(t, e = !1) {
+  const n = t;
+  return await Ir(n), (await Ie(n, e)).token;
+}
+async function Ir(t) {
+  const { registrationPromise: e } = await Ce(t);
+  e && await e;
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+function Sr(t) {
+  if (!t || !t.options)
+    throw ae("App Configuration");
+  if (!t.name)
+    throw ae("App Name");
+  const e = [
+    "projectId",
+    "apiKey",
+    "appId"
+  ];
+  for (const n of e)
+    if (!t.options[n])
+      throw ae(n);
+  return {
+    appName: t.name,
+    projectId: t.options.projectId,
+    apiKey: t.options.apiKey,
+    appId: t.options.appId
+  };
+}
+function ae(t) {
+  return T.create("missing-app-config-values", {
+    valueName: t
+  });
+}
+/**
+ * @license
+ * Copyright 2020 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const Nt = "installations", vr = "installations-internal", Tr = (t) => {
+  const e = t.getProvider("app").getImmediate(), n = Sr(e), s = ye(e, "heartbeat");
+  return {
+    app: e,
+    appConfig: n,
+    heartbeatServiceProvider: s,
+    _delete: () => Promise.resolve()
+  };
+}, Ar = (t) => {
+  const e = t.getProvider("app").getImmediate(), n = ye(e, Nt).getImmediate();
+  return {
+    getId: () => Er(n),
+    getToken: (r) => Cr(n, r)
+  };
+};
+function Dr() {
+  N(new v(
+    Nt,
+    Tr,
+    "PUBLIC"
+    /* ComponentType.PUBLIC */
+  )), N(new v(
+    vr,
+    Ar,
+    "PRIVATE"
+    /* ComponentType.PRIVATE */
+  ));
+}
+Dr();
+k(pt, _e);
+k(pt, _e, "esm2017");
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const Ot = "BDOU99-h67HcA6JeFXHbSNMu7e2yNNu3RzoMj8TM4W88jITfq7ZmPvIM1Iv-4_l2LxQcYwhqby2xGpWwzjfAnG4", kr = "https://fcmregistrations.googleapis.com/v1", Mt = "FCM_MSG", Rr = "google.c.a.c_id", Nr = 3, Or = 1;
+var z;
+(function(t) {
+  t[t.DATA_MESSAGE = 1] = "DATA_MESSAGE", t[t.DISPLAY_NOTIFICATION = 3] = "DISPLAY_NOTIFICATION";
+})(z || (z = {}));
+/**
+ * @license
+ * Copyright 2018 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file except
+ * in compliance with the License. You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under the License
+ * is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express
+ * or implied. See the License for the specific language governing permissions and limitations under
+ * the License.
+ */
+var G;
+(function(t) {
+  t.PUSH_RECEIVED = "push-received", t.NOTIFICATION_CLICKED = "notification-clicked";
+})(G || (G = {}));
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+function g(t) {
+  const e = new Uint8Array(t);
+  return btoa(String.fromCharCode(...e)).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
+}
+function Mr(t) {
+  const e = "=".repeat((4 - t.length % 4) % 4), n = (t + e).replace(/\-/g, "+").replace(/_/g, "/"), s = atob(n), r = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; ++i)
+    r[i] = s.charCodeAt(i);
+  return r;
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const oe = "fcm_token_details_db", xr = 5, We = "fcm_token_object_Store";
+async function Pr(t) {
+  if ("databases" in indexedDB && !(await indexedDB.databases()).map((i) => i.name).includes(oe))
+    return null;
+  let e = null;
+  return (await $(oe, xr, {
+    upgrade: async (s, r, i, a) => {
+      var o;
+      if (r < 2 || !s.objectStoreNames.contains(We))
+        return;
+      const c = a.objectStore(We), l = await c.index("fcmSenderId").get(t);
+      if (await c.clear(), !!l) {
+        if (r === 2) {
+          const u = l;
+          if (!u.auth || !u.p256dh || !u.endpoint)
+            return;
+          e = {
+            token: u.fcmToken,
+            createTime: (o = u.createTime) !== null && o !== void 0 ? o : Date.now(),
+            subscriptionOptions: {
+              auth: u.auth,
+              p256dh: u.p256dh,
+              endpoint: u.endpoint,
+              swScope: u.swScope,
+              vapidKey: typeof u.vapidKey == "string" ? u.vapidKey : g(u.vapidKey)
+            }
+          };
+        } else if (r === 3) {
+          const u = l;
+          e = {
+            token: u.fcmToken,
+            createTime: u.createTime,
+            subscriptionOptions: {
+              auth: g(u.auth),
+              p256dh: g(u.p256dh),
+              endpoint: u.endpoint,
+              swScope: u.swScope,
+              vapidKey: g(u.vapidKey)
+            }
+          };
+        } else if (r === 4) {
+          const u = l;
+          e = {
+            token: u.fcmToken,
+            createTime: u.createTime,
+            subscriptionOptions: {
+              auth: g(u.auth),
+              p256dh: g(u.p256dh),
+              endpoint: u.endpoint,
+              swScope: u.swScope,
+              vapidKey: g(u.vapidKey)
+            }
+          };
+        }
+      }
+    }
+  })).close(), await K(oe), await K("fcm_vapid_details_db"), await K("undefined"), Lr(e) ? e : null;
+}
+function Lr(t) {
+  if (!t || !t.subscriptionOptions)
+    return !1;
+  const { subscriptionOptions: e } = t;
+  return typeof t.createTime == "number" && t.createTime > 0 && typeof t.token == "string" && t.token.length > 0 && typeof e.auth == "string" && e.auth.length > 0 && typeof e.p256dh == "string" && e.p256dh.length > 0 && typeof e.endpoint == "string" && e.endpoint.length > 0 && typeof e.swScope == "string" && e.swScope.length > 0 && typeof e.vapidKey == "string" && e.vapidKey.length > 0;
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const Br = "firebase-messaging-database", Ur = 1, D = "firebase-messaging-store";
+let ce = null;
+function Se() {
+  return ce || (ce = $(Br, Ur, {
+    upgrade: (t, e) => {
+      switch (e) {
+        case 0:
+          t.createObjectStore(D);
+      }
+    }
+  })), ce;
+}
+async function ve(t) {
+  const e = Ae(t), s = await (await Se()).transaction(D).objectStore(D).get(e);
+  if (s)
+    return s;
+  {
+    const r = await Pr(t.appConfig.senderId);
+    if (r)
+      return await Te(t, r), r;
+  }
+}
+async function Te(t, e) {
+  const n = Ae(t), r = (await Se()).transaction(D, "readwrite");
+  return await r.objectStore(D).put(e, n), await r.done, e;
+}
+async function Fr(t) {
+  const e = Ae(t), s = (await Se()).transaction(D, "readwrite");
+  await s.objectStore(D).delete(e), await s.done;
+}
+function Ae({ appConfig: t }) {
+  return t.appId;
+}
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const $r = {
+  "missing-app-config-values": 'Missing App configuration value: "{$valueName}"',
+  "only-available-in-window": "This method is available in a Window context.",
+  "only-available-in-sw": "This method is available in a service worker context.",
+  "permission-default": "The notification permission was not granted and dismissed instead.",
+  "permission-blocked": "The notification permission was not granted and blocked instead.",
+  "unsupported-browser": "This browser doesn't support the API's required to use the Firebase SDK.",
+  "indexed-db-unsupported": "This browser doesn't support indexedDb.open() (ex. Safari iFrame, Firefox Private Browsing, etc)",
+  "failed-service-worker-registration": "We are unable to register the default service worker. {$browserErrorMessage}",
+  "token-subscribe-failed": "A problem occurred while subscribing the user to FCM: {$errorInfo}",
+  "token-subscribe-no-token": "FCM returned no token when subscribing the user to push.",
+  "token-unsubscribe-failed": "A problem occurred while unsubscribing the user from FCM: {$errorInfo}",
+  "token-update-failed": "A problem occurred while updating the user from FCM: {$errorInfo}",
+  "token-update-no-token": "FCM returned no token when updating the user to push.",
+  "use-sw-after-get-token": "The useServiceWorker() method may only be called once and must be called before calling getToken() to ensure your service worker is used.",
+  "invalid-sw-registration": "The input to useServiceWorker() must be a ServiceWorkerRegistration.",
+  "invalid-bg-handler": "The input to setBackgroundMessageHandler() must be a function.",
+  "invalid-vapid-key": "The public VAPID key must be a string.",
+  "use-vapid-key-after-get-token": "The usePublicVapidKey() method may only be called once and must be called before calling getToken() to ensure your VAPID key is used."
+}, p = new Y("messaging", "Messaging", $r);
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+async function jr(t, e) {
+  const n = await ke(t), s = Pt(e), r = {
+    method: "POST",
+    headers: n,
+    body: JSON.stringify(s)
+  };
+  let i;
+  try {
+    i = await (await fetch(De(t.appConfig), r)).json();
+  } catch (a) {
+    throw p.create("token-subscribe-failed", {
+      errorInfo: a == null ? void 0 : a.toString()
+    });
+  }
+  if (i.error) {
+    const a = i.error.message;
+    throw p.create("token-subscribe-failed", {
+      errorInfo: a
+    });
+  }
+  if (!i.token)
+    throw p.create(
+      "token-subscribe-no-token"
+      /* ErrorCode.TOKEN_SUBSCRIBE_NO_TOKEN */
+    );
+  return i.token;
+}
+async function Hr(t, e) {
+  const n = await ke(t), s = Pt(e.subscriptionOptions), r = {
+    method: "PATCH",
+    headers: n,
+    body: JSON.stringify(s)
+  };
+  let i;
+  try {
+    i = await (await fetch(`${De(t.appConfig)}/${e.token}`, r)).json();
+  } catch (a) {
+    throw p.create("token-update-failed", {
+      errorInfo: a == null ? void 0 : a.toString()
+    });
+  }
+  if (i.error) {
+    const a = i.error.message;
+    throw p.create("token-update-failed", {
+      errorInfo: a
+    });
+  }
+  if (!i.token)
+    throw p.create(
+      "token-update-no-token"
+      /* ErrorCode.TOKEN_UPDATE_NO_TOKEN */
+    );
+  return i.token;
+}
+async function xt(t, e) {
+  const s = {
+    method: "DELETE",
+    headers: await ke(t)
+  };
+  try {
+    const i = await (await fetch(`${De(t.appConfig)}/${e}`, s)).json();
+    if (i.error) {
+      const a = i.error.message;
+      throw p.create("token-unsubscribe-failed", {
+        errorInfo: a
+      });
+    }
+  } catch (r) {
+    throw p.create("token-unsubscribe-failed", {
+      errorInfo: r == null ? void 0 : r.toString()
+    });
+  }
+}
+function De({ projectId: t }) {
+  return `${kr}/projects/${t}/registrations`;
+}
+async function ke({ appConfig: t, installations: e }) {
+  const n = await e.getToken();
+  return new Headers({
+    "Content-Type": "application/json",
+    Accept: "application/json",
+    "x-goog-api-key": t.apiKey,
+    "x-goog-firebase-installations-auth": `FIS ${n}`
+  });
+}
+function Pt({ p256dh: t, auth: e, endpoint: n, vapidKey: s }) {
+  const r = {
+    web: {
+      endpoint: n,
+      auth: e,
+      p256dh: t
+    }
+  };
+  return s !== Ot && (r.web.applicationPubKey = s), r;
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const Kr = 7 * 24 * 60 * 60 * 1e3;
+async function Wr(t) {
+  const e = await qr(t.swRegistration, t.vapidKey), n = {
+    vapidKey: t.vapidKey,
+    swScope: t.swRegistration.scope,
+    endpoint: e.endpoint,
+    auth: g(e.getKey("auth")),
+    p256dh: g(e.getKey("p256dh"))
+  }, s = await ve(t.firebaseDependencies);
+  if (s) {
+    if (zr(s.subscriptionOptions, n))
+      return Date.now() >= s.createTime + Kr ? Vr(t, {
+        token: s.token,
+        createTime: Date.now(),
+        subscriptionOptions: n
+      }) : s.token;
+    try {
+      await xt(t.firebaseDependencies, s.token);
+    } catch (r) {
+      console.warn(r);
+    }
+    return qe(t.firebaseDependencies, n);
+  } else
+    return qe(t.firebaseDependencies, n);
+}
+async function Ve(t) {
+  const e = await ve(t.firebaseDependencies);
+  e && (await xt(t.firebaseDependencies, e.token), await Fr(t.firebaseDependencies));
+  const n = await t.swRegistration.pushManager.getSubscription();
+  return n ? n.unsubscribe() : !0;
+}
+async function Vr(t, e) {
+  try {
+    const n = await Hr(t.firebaseDependencies, e), s = Object.assign(Object.assign({}, e), { token: n, createTime: Date.now() });
+    return await Te(t.firebaseDependencies, s), n;
+  } catch (n) {
+    throw n;
+  }
+}
+async function qe(t, e) {
+  const s = {
+    token: await jr(t, e),
+    createTime: Date.now(),
+    subscriptionOptions: e
+  };
+  return await Te(t, s), s.token;
+}
+async function qr(t, e) {
+  const n = await t.pushManager.getSubscription();
+  return n || t.pushManager.subscribe({
+    userVisibleOnly: !0,
+    // Chrome <= 75 doesn't support base64-encoded VAPID key. For backward compatibility, VAPID key
+    // submitted to pushManager#subscribe must be of type Uint8Array.
+    applicationServerKey: Mr(e)
+  });
+}
+function zr(t, e) {
+  const n = e.vapidKey === t.vapidKey, s = e.endpoint === t.endpoint, r = e.auth === t.auth, i = e.p256dh === t.p256dh;
+  return n && s && r && i;
+}
+/**
+ * @license
+ * Copyright 2020 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+function Gr(t) {
+  const e = {
+    from: t.from,
+    // eslint-disable-next-line camelcase
+    collapseKey: t.collapse_key,
+    // eslint-disable-next-line camelcase
+    messageId: t.fcmMessageId
+  };
+  return Jr(e, t), Yr(e, t), Qr(e, t), e;
+}
+function Jr(t, e) {
+  if (!e.notification)
+    return;
+  t.notification = {};
+  const n = e.notification.title;
+  n && (t.notification.title = n);
+  const s = e.notification.body;
+  s && (t.notification.body = s);
+  const r = e.notification.image;
+  r && (t.notification.image = r);
+  const i = e.notification.icon;
+  i && (t.notification.icon = i);
+}
+function Yr(t, e) {
+  e.data && (t.data = e.data);
+}
+function Qr(t, e) {
+  var n, s, r, i, a;
+  if (!e.fcmOptions && !(!((n = e.notification) === null || n === void 0) && n.click_action))
+    return;
+  t.fcmOptions = {};
+  const o = (r = (s = e.fcmOptions) === null || s === void 0 ? void 0 : s.link) !== null && r !== void 0 ? r : (i = e.notification) === null || i === void 0 ? void 0 : i.click_action;
+  o && (t.fcmOptions.link = o);
+  const c = (a = e.fcmOptions) === null || a === void 0 ? void 0 : a.analytics_label;
+  c && (t.fcmOptions.analyticsLabel = c);
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+function Xr(t) {
+  return typeof t == "object" && !!t && Rr in t;
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+function Zr(t) {
+  return new Promise((e) => {
+    setTimeout(e, t);
+  });
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+Lt("hts/frbslgigp.ogepscmv/ieo/eaylg", "tp:/ieaeogn-agolai.o/1frlglgc/o");
+Lt("AzSCbw63g1R0nCw85jG8", "Iaya3yLKwmgvh7cF0q4");
+async function ei(t, e) {
+  const n = ti(e, await t.firebaseDependencies.installations.getId());
+  ni(t, n, e.productId);
+}
+function ti(t, e) {
+  var n, s;
+  const r = {};
+  return t.from && (r.project_number = t.from), t.fcmMessageId && (r.message_id = t.fcmMessageId), r.instance_id = e, t.notification ? r.message_type = z.DISPLAY_NOTIFICATION.toString() : r.message_type = z.DATA_MESSAGE.toString(), r.sdk_platform = Nr.toString(), r.package_name = self.origin.replace(/(^\w+:|^)\/\//, ""), t.collapse_key && (r.collapse_key = t.collapse_key), r.event = Or.toString(), !((n = t.fcmOptions) === null || n === void 0) && n.analytics_label && (r.analytics_label = (s = t.fcmOptions) === null || s === void 0 ? void 0 : s.analytics_label), r;
+}
+function ni(t, e, n) {
+  const s = {};
+  s.event_time_ms = Math.floor(Date.now()).toString(), s.source_extension_json_proto3 = JSON.stringify(e), n && (s.compliance_data = si(n)), t.logEvents.push(s);
+}
+function si(t) {
+  return {
+    privacy_context: {
+      prequest: {
+        origin_associated_product_id: t
+      }
+    }
+  };
+}
+function Lt(t, e) {
+  const n = [];
+  for (let s = 0; s < t.length; s++)
+    n.push(t.charAt(s)), s < e.length && n.push(e.charAt(s));
+  return n.join("");
+}
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+async function ri(t, e) {
+  var n, s;
+  const { newSubscription: r } = t;
+  if (!r) {
+    await Ve(e);
+    return;
+  }
+  const i = await ve(e.firebaseDependencies);
+  await Ve(e), e.vapidKey = (s = (n = i == null ? void 0 : i.subscriptionOptions) === null || n === void 0 ? void 0 : n.vapidKey) !== null && s !== void 0 ? s : Ot, await Wr(e);
+}
+async function ii(t, e) {
+  const n = ci(t);
+  if (!n)
+    return;
+  e.deliveryMetricsExportedToBigQueryEnabled && await ei(e, n);
+  const s = await Bt();
+  if (ui(s))
+    return hi(s, n);
+  if (n.notification && await di(oi(n)), !!e && e.onBackgroundMessageHandler) {
+    const r = Gr(n);
+    typeof e.onBackgroundMessageHandler == "function" ? await e.onBackgroundMessageHandler(r) : e.onBackgroundMessageHandler.next(r);
+  }
+}
+async function ai(t) {
+  var e, n;
+  const s = (n = (e = t.notification) === null || e === void 0 ? void 0 : e.data) === null || n === void 0 ? void 0 : n[Mt];
+  if (s) {
+    if (t.action)
+      return;
+  } else
+    return;
+  t.stopImmediatePropagation(), t.notification.close();
+  const r = fi(s);
+  if (!r)
+    return;
+  const i = new URL(r, self.location.href), a = new URL(self.location.origin);
+  if (i.host !== a.host)
+    return;
+  let o = await li(i);
+  if (o ? o = await o.focus() : (o = await self.clients.openWindow(r), await Zr(3e3)), !!o)
+    return s.messageType = G.NOTIFICATION_CLICKED, s.isFirebaseMessaging = !0, o.postMessage(s);
+}
+function oi(t) {
+  const e = Object.assign({}, t.notification);
+  return e.data = {
+    [Mt]: t
+  }, e;
+}
+function ci({ data: t }) {
+  if (!t)
+    return null;
+  try {
+    return t.json();
+  } catch {
+    return null;
+  }
+}
+async function li(t) {
+  const e = await Bt();
+  for (const n of e) {
+    const s = new URL(n.url, self.location.href);
+    if (t.host === s.host)
+      return n;
+  }
+  return null;
+}
+function ui(t) {
+  return t.some((e) => e.visibilityState === "visible" && // Ignore chrome-extension clients as that matches the background pages of extensions, which
+  // are always considered visible for some reason.
+  !e.url.startsWith("chrome-extension://"));
+}
+function hi(t, e) {
+  e.isFirebaseMessaging = !0, e.messageType = G.PUSH_RECEIVED;
+  for (const n of t)
+    n.postMessage(e);
+}
+function Bt() {
+  return self.clients.matchAll({
+    type: "window",
+    includeUncontrolled: !0
+    // TS doesn't know that "type: 'window'" means it'll return WindowClient[]
+  });
+}
+function di(t) {
+  var e;
+  const { actions: n } = t, { maxActions: s } = Notification;
+  return n && s && n.length > s && console.warn(`This browser only supports ${s} actions. The remaining actions will not be displayed.`), self.registration.showNotification(
+    /* title= */
+    (e = t.title) !== null && e !== void 0 ? e : "",
+    t
+  );
+}
+function fi(t) {
+  var e, n, s;
+  const r = (n = (e = t.fcmOptions) === null || e === void 0 ? void 0 : e.link) !== null && n !== void 0 ? n : (s = t.notification) === null || s === void 0 ? void 0 : s.click_action;
+  return r || (Xr(t.data) ? self.location.origin : null);
+}
+/**
+ * @license
+ * Copyright 2019 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+function pi(t) {
+  if (!t || !t.options)
+    throw le("App Configuration Object");
+  if (!t.name)
+    throw le("App Name");
+  const e = [
+    "projectId",
+    "apiKey",
+    "appId",
+    "messagingSenderId"
+  ], { options: n } = t;
+  for (const s of e)
+    if (!n[s])
+      throw le(s);
+  return {
+    appName: t.name,
+    projectId: n.projectId,
+    apiKey: n.apiKey,
+    appId: n.appId,
+    senderId: n.messagingSenderId
+  };
+}
+function le(t) {
+  return p.create("missing-app-config-values", {
+    valueName: t
+  });
+}
+/**
+ * @license
+ * Copyright 2020 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+class gi {
+  constructor(e, n, s) {
+    this.deliveryMetricsExportedToBigQueryEnabled = !1, this.onBackgroundMessageHandler = null, this.onMessageHandler = null, this.logEvents = [], this.isLogServiceStarted = !1;
+    const r = pi(e);
+    this.firebaseDependencies = {
+      app: e,
+      appConfig: r,
+      installations: n,
+      analyticsProvider: s
+    };
+  }
+  _delete() {
+    return Promise.resolve();
+  }
+}
+/**
+ * @license
+ * Copyright 2020 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+const mi = (t) => {
+  const e = new gi(t.getProvider("app").getImmediate(), t.getProvider("installations-internal").getImmediate(), t.getProvider("analytics-internal"));
+  return self.addEventListener("push", (n) => {
+    n.waitUntil(ii(n, e));
+  }), self.addEventListener("pushsubscriptionchange", (n) => {
+    n.waitUntil(ri(n, e));
+  }), self.addEventListener("notificationclick", (n) => {
+    n.waitUntil(ai(n));
+  }), e;
+};
+function wi() {
+  N(new v(
+    "messaging-sw",
+    mi,
+    "PUBLIC"
+    /* ComponentType.PUBLIC */
+  ));
+}
+/**
+ * @license
+ * Copyright 2020 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+async function bi() {
+  return ct() && await lt() && "PushManager" in self && "Notification" in self && ServiceWorkerRegistration.prototype.hasOwnProperty("showNotification") && PushSubscription.prototype.hasOwnProperty("getKey");
+}
+/**
+ * @license
+ * Copyright 2020 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+function yi(t, e) {
+  if (self.document !== void 0)
+    throw p.create(
+      "only-available-in-sw"
+      /* ErrorCode.AVAILABLE_IN_SW */
+    );
+  return t.onBackgroundMessageHandler = e, () => {
+    t.onBackgroundMessageHandler = null;
+  };
+}
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+function _i(t = Os()) {
+  return bi().then((e) => {
+    if (!e)
+      throw p.create(
+        "unsupported-browser"
+        /* ErrorCode.UNSUPPORTED_BROWSER */
+      );
+  }, (e) => {
+    throw p.create(
+      "indexed-db-unsupported"
+      /* ErrorCode.INDEXED_DB_UNSUPPORTED */
+    );
+  }), ye(ut(t), "messaging-sw").getImmediate();
+}
+function Ei(t, e) {
+  return t = ut(t), yi(t, e);
+}
+/**
+ * @license
+ * Copyright 2017 Google LLC
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *   http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+wi();
+const Ci = {
+  COMMAND_INIT_FIREBASE: "COMMAND_INIT_FIREBASE",
+  COMMAND_NEW_NOTIFICATION: "COMMAND_NEW_NOTIFICATION"
+}, Ii = "FCM_MSG", Si = "actionv2", vi = (t) => {
+  if (typeof t != "string" || !t)
+    return null;
+  try {
+    return JSON.parse(t);
+  } catch {
+    return null;
+  }
+}, L = (t) => t && typeof t == "object" ? t : null, Ti = (t) => typeof t == "string" && t ? t : null, Ai = (t) => {
+  var i;
+  const e = L(t);
+  if (!e)
+    return null;
+  const n = L(e[Ii]);
+  if (!n)
+    return null;
+  const s = L(n.data);
+  if (!s)
+    return null;
+  const r = L(vi(s[Si]));
+  return Ti((i = L(r == null ? void 0 : r.data)) == null ? void 0 : i.deeplink);
+}, Di = (t, e) => t.startsWith("http") ? t : new URL(t, e).href, {
+  COMMAND_INIT_FIREBASE: ki,
+  COMMAND_NEW_NOTIFICATION: Ri
+} = Ci;
+Xt({
+  prefix: "erpadmin",
+  suffix: "v1",
+  precache: "install-time",
+  runtime: "run-time"
+});
+self.__WB_DISABLE_DEV_LOGS = !0;
+Qt();
+self.skipWaiting();
+const Ni = [{"revision":null,"url":"assets/aja-71f73db1.js"},{"revision":null,"url":"assets/ContentBlock-6e882319.css"},{"revision":null,"url":"assets/ContentBlock-92fd959b.js"},{"revision":null,"url":"assets/index-210277b3.css"},{"revision":null,"url":"assets/index-27fdcb47.js"},{"revision":null,"url":"assets/index-2f3ea74d.js"},{"revision":null,"url":"assets/index-31ac7422.css"},{"revision":null,"url":"assets/index-38d26c91.js"},{"revision":null,"url":"assets/index-594652e3.css"},{"revision":null,"url":"assets/index-77f7df19.js"},{"revision":null,"url":"assets/index-7f02c9bd.js"},{"revision":null,"url":"assets/index-9ede8eb1.js"},{"revision":null,"url":"assets/index-b318e701.js"},{"revision":null,"url":"assets/index-be4625ea.js"},{"revision":null,"url":"assets/index-f37fbe62.js"},{"revision":null,"url":"assets/index-f931783e.js"},{"revision":null,"url":"assets/index-fc6b0901.js"},{"revision":null,"url":"assets/query-param-b9d796c1.js"},{"revision":null,"url":"assets/ven_antd-a7eb2909.js"},{"revision":null,"url":"assets/ven_other-f4cf0ac9.js"},{"revision":null,"url":"assets/ven_react-86215dde.js"},{"revision":null,"url":"assets/workbox-window.prod.es5-a7b12eab.js"},{"revision":"48614402bd7bd4edf94782d27cb60f97","url":"index.html"}];
+pn(Ni);
+kn();
+Rn();
+Nn({
+  matchCallback: ({ request: t, url: e }) => (
+    // CSS
+    t.destination === "style" || // JavaScript except configs file
+    t.destination === "script" && e.pathname.indexOf("configs") === -1 || // Web Workers
+    t.destination === "worker" || // Documents
+    t.destination === "document"
+  )
+});
+R(
+  ({ url: t, request: e }) => t.pathname.indexOf("configs") !== -1 && e.destination === "script",
+  new On({
+    cacheName: "configs"
+  })
+);
+let Ut = !1;
+self.addEventListener("notificationclick", (t) => {
+  var n;
+  const e = Ai((n = t.notification) == null ? void 0 : n.data);
+  !e || !Ut || (t.stopImmediatePropagation(), t.waitUntil(
+    (async () => {
+      t.notification.close(), await self.clients.openWindow(
+        Di(e, self.location.origin)
+      );
+    })()
+  ));
+});
+self.addEventListener("message", async (t) => {
+  if (!t || !t.data)
+    return;
+  const { command: e, data: n } = t.data;
+  switch (e) {
+    case ki:
+      n && "isAdminFlow" in n && (Ut = !!n.isAdminFlow), n.firebaseConfigs && Oi(n.firebaseConfigs);
+      break;
+  }
+});
+const Oi = async (t) => {
+  const e = ht(t), n = _i(e);
+  Ei(n, async (s) => {
+    s && s.notification && (await self.clients.matchAll({
+      includeUncontrolled: !0
+    })).forEach((i) => {
+      i.postMessage({
+        command: Ri,
+        payload: s
+      });
+    });
+  });
+};
+//# sourceMappingURL=sw.js.map

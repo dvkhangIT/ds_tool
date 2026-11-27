@@ -1,0 +1,6 @@
+2026/11/13-11:25:50.629 3d2c Reusing MANIFEST D:\ds_tool\edge_profile\Default\EdgeCoupons/coupons_data.db/MANIFEST-000001
+2026/11/13-11:25:50.629 3d2c Recovering log #4
+2026/11/13-11:25:50.629 3d2c Reusing old log D:\ds_tool\edge_profile\Default\EdgeCoupons/coupons_data.db/000004.log 
+2026/11/13-11:25:50.696 1ba4 Level-0 table #8: started
+2026/11/13-11:25:50.698 1ba4 Level-0 table #8: 683376 bytes OK
+2026/11/13-11:25:50.699 1ba4 Delete type=0 #4

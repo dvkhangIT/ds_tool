@@ -1,0 +1,6 @@
+2026/11/13-11:25:44.476 396c Reusing MANIFEST D:\ds_tool\edge_profile\Default\Local Storage\leveldb/MANIFEST-000001
+2026/11/13-11:25:44.477 396c Recovering log #3
+2026/11/13-11:25:44.478 396c Reusing old log D:\ds_tool\edge_profile\Default\Local Storage\leveldb/000003.log 
+2026/11/13-11:36:46.886 2388 Level-0 table #5: started
+2026/11/13-11:36:46.888 2388 Level-0 table #5: 21510 bytes OK
+2026/11/13-11:36:46.890 2388 Delete type=0 #3

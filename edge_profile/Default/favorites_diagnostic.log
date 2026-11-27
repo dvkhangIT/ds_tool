@@ -1,0 +1,22 @@
+2026-11-13 04:16:13.212: [INFO] CurrentProfilePath: D:\ds_tool\edge_profile\Default
+2026-11-13 04:16:13.212: [INFO] Profiles total count: 1
+2026-11-13 04:16:13.212: [INFO] Profile: name=Profile 1 path=D:\ds_tool\edge_profile\Default lastActive=2026-11-13T04:16:13.200Z
+2026-11-13 04:16:13.212: [INFO] LastUsedProfileDir: D:\ds_tool\edge_profile\Default
+2026-11-13 04:16:13.212: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\ds_tool\edge_profile\Default lastActive=2026-11-13T04:16:13.200Z
+2026-11-13 04:16:13.212: [INFO] OnDoneLoading sync enabled: 0
+2026-11-13 04:16:13.212: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-11-13 04:16:13.212: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-11-13 04:16:13.212: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-11-13 04:16:13.964: [INFO] VisibilityChanged: 0
+2026-11-13 04:17:23.006: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-11-13 04:25:44.530: [INFO] CurrentProfilePath: D:\ds_tool\edge_profile\Default
+2026-11-13 04:25:44.530: [INFO] Profiles total count: 1
+2026-11-13 04:25:44.530: [INFO] Profile: name=Profile 1 path=D:\ds_tool\edge_profile\Default lastActive=2026-11-13T04:25:44.521Z
+2026-11-13 04:25:44.530: [INFO] LastUsedProfileDir: D:\ds_tool\edge_profile\Default
+2026-11-13 04:25:44.530: [INFO] MostRecentlyActiveProfile: name=Profile 1 path=D:\ds_tool\edge_profile\Default lastActive=2026-11-13T04:25:44.521Z
+2026-11-13 04:25:44.530: [INFO] OnDoneLoading sync enabled: 0
+2026-11-13 04:25:44.530: [INFO] BookmarkModelLoaded, ids_reassigned: 0
+2026-11-13 04:25:44.530: [INFO] BookmarksLoadDropped droppedNodes=0
+2026-11-13 04:25:44.530: [INFO] BookmarksSnapshot Startup total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
+2026-11-13 04:25:45.682: [INFO] VisibilityChanged: 0
+2026-11-13 04:48:51.974: [INFO] BookmarksSnapshot Shutdown total=0 bar=0 other=0 mobile=0 showBar=0 showBarNTP=1
